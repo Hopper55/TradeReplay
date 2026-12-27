@@ -1,6 +1,7 @@
 'use strict';
 // node test.js  — no network, no real credentials, no installation.
 const test=require('node:test'),assert=require('node:assert/strict');
+require('./test-cloud');
 const R=require('./src/engine'),cases=require('./src/cases'),limits=require('./src/private'),ai=require('./src/deepseek');
 const {cup,bag}=cases;
 const t=(p,fee=true,add=true)=>({p,fee,add});

@@ -1,0 +1,15 @@
+# Only the built site and the serverless buyer endpoint are needed in production.
+.env*
+*.md
+*.cmd
+*.html
+test*.js
+server.js
+docs/preview.png
+src/app.js
+src/art.js
+src/cloud.js
+src/page.js
+src/style.css
+src/template.html
+!docs/index.html

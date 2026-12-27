@@ -15,8 +15,13 @@ credentials*.json
 *.json
 !package.json
 !package-lock.json
+!vercel.json
+.vercel/
 exports/
 data/
+*.sqlite*
+*.db
+*.db-*
 
 # Development files
 node_modules/

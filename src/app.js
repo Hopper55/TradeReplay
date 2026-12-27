@@ -9,6 +9,16 @@ const initial=()=>({run:fresh(),records:[],quizzes:[],student:anon(),translation
 const storage='tradereplay-demo-1';
 let saved;try{saved=JSON.parse(localStorage.getItem(storage))}catch{}
 let db=saved?.run?saved:initial(),view='desk',busy=false,aiOn=false,pending=null,toastTimer,model='',storageOK=true;
+const cloudBase=CLOUD_ORIGIN==='self'||location.hostname.endsWith('.vercel.app')?location.origin:
+ location.origin==='https://hopper55.github.io'?CLOUD_ORIGIN:'';
+const cloud=LOCAL_LIMITS&&location.protocol==='https:'&&cloudBase?createBuyerClient(cloudBase+'/api/trade'):null;
+function disableCloud(){
+ cloud.disconnect();aiOn=false;model='';
+}
+function useRules(msg){
+ disableCloud();display(false);
+ toast(msg+' 已切回规则模式。');
+}
 const cse=()=>CASES[db.run.id], last=()=>db.run.turns.at(-1), baseline=()=>last()?.t||Trade.start(cse());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3700);}
@@ -23,7 +33,7 @@ function row(a,b,cls=''){return `<div class="row ${cls}"><span>${a}</span><stron
 function top(){
  return `<header class="topbar"><div class="frame nav"><div class="brand">${logo}<div><b>重谈一单</b><small>TradeReplay</small></div></div>
  <nav>${[['desk','谈判工作台','chat'],['records','复盘记录','history'],['class','课堂工具','school']].map(([a,b,i])=>act(a,b,view===a?'active':'',i)).join('')}</nav>
- <div class="right">${act('setup',`<i class="dot ${aiOn?'green':''}"></i>${aiOn?'DeepSeek':'离线模式'}${ic('down',14)}`,'mode','','模型设置')}${act('help','','icon','help','使用指南')}</div>
+ <div class="right">${act('setup',`<i class="dot ${aiOn?'green':''}"></i>${aiOn?'DeepSeek':cloud?'开启 AI':'离线模式'}${ic('down',14)}`,'mode','','模型设置')}${act('help','','icon','help','使用指南')}</div>
  </div></header>`
 }
 function summary(c){
@@ -81,7 +91,10 @@ async function api(name,data){
  const res=await fetch('/api/'+name,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(24000)}:{cache:'no-store'});
  const r=await res.json();if(!res.ok)throw Error(r.error||'本机服务请求失败');return r
 }
-function packet(t,text){return {id:cse().id,t,text,history:db.run.turns.slice(-3).flatMap(x=>[x.text,x.zh])}}
+function packet(t,text){
+ const history=db.run.turns.slice(-2).flatMap(x=>[x.text,(x.intro?.zh||'')+x.zh]);
+ return {id:cse().id,t,text,history};
+}
 function offer(text,result,manual=false){
  const c=cse();pending={text,...result,manual};
  open(manual?'自主报价':'确认回复条款',`<p class="hint">${manual?'选好条件后，系统会生成一条明确的报价。':(result.via||'本地规则')+' 已提取以下条款。请核对，修改后以表单为准。'}</p>
@@ -95,6 +108,12 @@ async function reply(text,intent,t){
  if(LOCAL_LIMITS){
   const v=intent==='offer'?Trade.judge(c,t,LOCAL_LIMITS[c.id]):{kind:intent};
   res={...v,...Trade.reply(c,v.kind,t),via:'规则'};
+  if(cloud&&aiOn)try{
+   const r=await cloud.call('respond',{...packet(t,text),intent});
+   if(r.kind!==v.kind||!r.intro?.zh||!r.intro?.en)throw Error('买家回复未通过条款核对。');
+   res.intro={zh:String(r.intro.zh),en:String(r.intro.en)};res.via='DeepSeek';
+   if(!cloud.usage.remaining){disableCloud();toast('今日 AI 额度已用完，后续使用规则模式。')}
+  }catch(e){useRules(e.message)}
  }else res=await api('respond',{...packet(t,text),intent});
  db.run.turns.push({time:now(),text,t,intent,...res});db.run.draft='';save();close();display();
  if(res.fallback)toast('本轮使用规则回复，模型未能生成有效内容。');
@@ -102,7 +121,11 @@ async function reply(text,intent,t){
 async function send(){
  const text=$('#draft').value.trim();if(!text){toast('先输入回复，或点击快捷回复。');$('#draft').focus();return}
  const c=cse(),t=baseline();let res;
- if(aiOn)try{res=await api('scan',packet(t,text))}catch(e){toast('已回退到本地识别。'+e.message)}
+ if(aiOn)try{
+  const r=cloud?await cloud.call('scan',packet(t,text)):await api('scan',packet(t,text));
+  if(!Trade.check(r.terms)||!['ask','chat','offer','stop'].includes(r.intent))throw Error('无法核对回复。');
+  res=r;
+ }catch(e){if(cloud)useRules(e.message);else toast('已回退到本地识别。'+e.message)}
  if(!res)res=Trade.interpret(c,text,t);
  if(res.intent==='stop')return stopDialog();
  if(res.intent==='offer')return offer(text,res);
@@ -183,6 +206,13 @@ function info(){
  <p class="hint">公司与人物均为虚构。案例仅供模拟教学。</p>`,act('close','知道了','primary'))
 }
 function setup(){
+ if(cloud){
+  const body=aiOn?
+   '<div class="cloudnote"><b>已启用 '+H(model)+'</b><span>今日全班剩余 '+cloud.usage.remaining+' / '+cloud.usage.daily+' 次调用</span></div><p>每轮通常使用 1 到 2 次调用。额度在北京时间零点恢复。关闭 AI 后，本次谈判和历史记录都会保留。</p>':
+   '<div class="cloudnote"><b>用自己的话还盘</b><span>试试“礼盒可以保留，贵方能安排提货吗？”</span></div><label>课堂体验码<input type="password" id="access" placeholder="向组织者领取 TR- 开头的体验码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="83"></label><p class="hint">体验码只在当前页面生效，刷新即清除。请勿填写 DeepSeek 密钥。没有体验码也可以继续练习。</p>';
+  return open('DeepSeek 模拟买家',body+'<p class="hint">开启后，模拟订单、本轮输入和最近两轮对话会发给 DeepSeek。请使用虚构信息。成交与结余由系统按确认条款核算。</p><div role="alert" id="status"></div>',
+   act('close',aiOn?'继续谈判':'使用规则模式','secondary')+act(aiOn?'leaveAI':'joinAI',aiOn?'关闭 AI':'开启 AI 买家','primary'))
+ }
  if(LOCAL_LIMITS)return open('离线演示版','<p>当前使用本地规则理解常见报价与问句，不调用大模型。你可以点击“自主报价”直接核对条件。</p><p>需要 DeepSeek 时，请解压完整项目，双击“启动本机版.cmd”，在打开的本机网页右上角点击“离线模式”连接。</p><p class="hint">离线文件与本机网页的记录分开保存，可从课堂工具导出结果。</p>',act('close','继续离线使用','primary'));
  open('DeepSeek 设置',`<p>模型负责理解回复与生成买家措辞，数字和成交条件由程序核算。调用会将当前模拟案例与最近的对话发给 DeepSeek，按你的账户用量计费。请勿输入真实客户信息。</p>
  ${aiOn?`<div class="insight">已启用 ${H(model)}，关闭服务后不保留手动填写的密钥。</div>`:`<label>DeepSeek API Key<input type="password" id="secret" autocomplete="off" placeholder="仅在本机填写"></label><p class="hint">密钥仅在本机服务内存中使用。连接会发送一次短测试请求。你可以随时断开。</p>`}<div role="alert" id="status"></div>`,
@@ -271,6 +301,18 @@ async function action(key){
  switch(a){
   case 'desk':case 'records':case 'class':view=a;display();window.scrollTo(0,0);return;
   case 'setup':return setup();
+  case 'joinAI':{
+   if(!cloud||aiOn||!$('#access'))return;
+   const field=$('#access'),status=$('#status');
+   const code=field.value.trim();field.value='';
+   status.textContent='正在核对体验码与共享额度…';
+   try{
+    model=await cloud.connect(code);aiOn=true;close();display(false);
+    toast('AI 买家已开启，请核对报价后再成交。');
+   }catch(e){status.textContent=e.message;field.focus()}
+   return;
+  }
+  case 'leaveAI':if(cloud){disableCloud();close();display(false);toast('已切回规则模式。')}return;
   case 'connect':{
    const sec=$('#secret'),s=$('#status');if(!sec.value.trim())throw Error('请在本机输入密钥。');
    s.textContent='正在测试连接…';
@@ -321,7 +363,7 @@ async function action(key){
 async function execute(k,b){
  if(busy)return;busy=true;
  const el=b||document.querySelector('[data-act="send"]');const old=el?.innerHTML;
- const loading=['send','post','asChat','connect'].includes(k);
+ const loading=['send','post','asChat','connect','joinAI'].includes(k);
  if(loading&&el){el.disabled=true;el.textContent=k==='send'?'处理中…':'请稍候…';if($('#draft'))$('#draft').readOnly=true}
  try{await action(k)}catch(e){const msg=e.message.includes('fetch')?'本机服务未连接，请重新启动。':e.message;toast(msg);if(modal.open){let x=$('#msgalert');if(!x){x=document.createElement('p');x.id='msgalert';x.className='red';$('.dialogbody').appendChild(x)}x.textContent=msg}}
  finally{busy=false;if(loading&&el&&el.isConnected){el.disabled=false;el.innerHTML=old}if($('#draft'))$('#draft').readOnly=false}
