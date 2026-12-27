@@ -81,3 +81,8 @@ test('本机版 HTML 不包含买家私有参数，离线包与源码一致',()=
  assert.ok(!page(false).includes('"budget":1090000'));
  assert.equal(require('node:fs').readFileSync(require('node:path').join(__dirname,'重谈一单.html'),'utf8'),page(true));
 });
+test('GitHub Pages 首页与离线演示版一致，使用本地规则',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'docs','index.html'),'utf8');
+ assert.equal(html,require('./src/page')(true));
+ assert.ok(!html.includes('const LOCAL_LIMITS=null;'));
+});

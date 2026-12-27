@@ -6,4 +6,9 @@ function page(offline){
  return body.replace('/*SCRIPTS*/',()=>['const LOCAL_LIMITS='+data+';', ...['cases.js','engine.js','art.js','app.js'].map(read)].join('\n'));
 }
 module.exports=page;
-if(require.main===module)fs.writeFileSync(path.join(__dirname,'..','重谈一单.html'),page(true),'utf8');
+if(require.main===module){
+ const html=page(true),root=path.join(__dirname,'..');
+ fs.mkdirSync(path.join(root,'docs'),{recursive:true});
+ fs.writeFileSync(path.join(root,'重谈一单.html'),html,'utf8');
+ fs.writeFileSync(path.join(root,'docs','index.html'),html,'utf8');
+}
