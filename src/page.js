@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-// Set after verifying the production alias. Do not accept a URL from query parameters.
-const cloudOrigin='';
+// Public Worker origin, never a key. Keep the API target independent of URL parameters.
+const cloudOrigin='https://tradereplay-api.2229577125.workers.dev';
 function page(offline,origin=cloudOrigin){
  const data=offline?JSON.stringify(require('./private')):'null';
  const body=read('template.html').replace('/*STYLES*/',()=>read('style.css'));
