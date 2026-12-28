@@ -202,7 +202,8 @@ test('本机服务：填写 Key 后启用 DeepSeek，断开后恢复规则，失
   calls++;
   const body=JSON.parse(options.body),sys=String(body.messages[0].content);
   if(shouldFail)throw Error('network down');
-  const reply=sys.includes('只输出 JSON')?{ok:true}:sys.includes('进口采购员')?{zh:'谢谢你的方案。',en:'Thanks for the proposal.'}:{intent:'offer',unitCents:1088,add:true,fee:true,outOfScope:'none',confidence:0.95,note:''};
+  const probe=JSON.parse(body.messages[1].content).test==='hello';
+  const reply=probe?{ok:true}:sys.includes('进口采购员')?{zh:'谢谢你的方案。',en:'Thanks for the proposal.'}:{intent:'offer',unitCents:1088,add:true,fee:true,outOfScope:'none',confidence:0.95,note:''};
   return (await fake(reply)(url,options));
  };
  const {s,base}=await listen(createHandler(transport,{publicMode:false,key:''}));

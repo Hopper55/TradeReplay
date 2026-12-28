@@ -95,6 +95,34 @@ test('模型故障不向访客透露服务端错误，失败也计入预留额�
  assert.equal((await request({op:'respond',intent:'chat',...packet})).status,502);
  assert.equal(stats.quota,1);
 });
+test('买家开场白不复述数字，报价识别仍能读取完整的价格',async()=>{
+ const {browser,stats}=fixture();
+ await browser.connect(env.TR_ACCESS_CODE);
+ const offer={...packet,text:'每只10.90美元，含定制礼盒，运费由我们卖方承担。',history:['USD $10.00, 1,000 units','每只１０美元']};
+ await browser.call('scan',offer);
+ await browser.call('respond',{...offer,intent:'offer',t:{p:1090,add:true,fee:true}});
+ assert.equal(JSON.parse(stats.inputs[0].messages[1].content).latest,offer.text);
+ const context=stats.inputs[1].messages[1].content;
+ assert.doesNotMatch(context,/[\p{Number}\p{Sc}]/u);
+ assert.match(context,/定制礼盒/);
+ assert.match(context,/卖方承担/);
+});
+test('买家措辞不合格时只回退本轮，保留真实判断和额度，下轮可直接使用 AI',async()=>{
+ const answers=['', 'invalid', 'null', '{"en":"We accept the deal","zh":"成交"}','{"zh":"礼盒很重要。","en":"Packaging matters."}'];
+ const {browser,stats}=fixture({transport:async()=>({ok:true,json:async()=>({choices:[{message:{content:answers.shift()}}]})})});
+ await browser.connect(env.TR_ACCESS_CODE);
+ const offer={...packet,intent:'offer',t:{p:1091,add:true,fee:true}};
+ for(let remaining=9;remaining>=6;remaining--){
+  const r=await browser.call('respond',offer);
+  assert.deepEqual(r,{kind:'over',via:'规则',fallback:true,fallbackReason:'output',usage:{remaining,daily:10}});
+  assert.equal(browser.usage.remaining,remaining);
+ }
+ const r=await browser.call('respond',offer);
+ assert.equal(r.kind,'over');
+ assert.equal(r.via,'DeepSeek');
+ assert.equal(r.intro.zh,'礼盒很重要。');
+ assert.equal(stats.quota,5);
+});
 test('共享上限仅允许剩余次数，多个并发请求不能多调模型',async()=>{
  let balance=3;
  const {request,stats}=fixture({quota:async()=>balance?{remaining:--balance,daily:3}:{remaining:0,daily:3,reason:'day'}});

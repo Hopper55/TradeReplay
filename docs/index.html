@@ -1341,8 +1341,13 @@ async function reply(text,intent,t){
   res={...v,...Trade.reply(c,v.kind,tt),via:'规则'};
   if(cloud&&aiOn)try{
    const r=await cloud.call('respond',{...packet(tt,text),intent});
-   if(r.kind!==v.kind||!r.intro?.zh||!r.intro?.en)throw Error('买家回复未通过条款核对。');
-   res.intro={zh:String(r.intro.zh),en:String(r.intro.en)};res.via='DeepSeek';
+   if(r.kind!==v.kind)throw Error('买家回复未通过条款核对。');
+   if(r.fallback&&r.via==='规则'&&r.fallbackReason==='output'){
+    res.fallback=true;res.fallbackReason='output';
+   }else{
+    if(!r.intro?.zh||!r.intro?.en)throw Error('买家回复未通过条款核对。');
+    res.intro={zh:String(r.intro.zh),en:String(r.intro.en)};res.via='DeepSeek';
+   }
    if(!cloud.usage.remaining){disableCloud();toast('今日 AI 额度已用完，后续使用规则模式。')}
   }catch(e){res.fallback=true;useRules(e.message)}
  }else res=await api('respond',{...packet(tt,text),intent});
@@ -1350,7 +1355,8 @@ async function reply(text,intent,t){
  db.run.accept=computeAccept(c,db.run.turns);
  db.run.draft='';pending=null;save();close();display(false);
  $('.turn:last-child .turn-in')?.scrollIntoView({block:'start'});
- if(res.fallback)toast('模型暂不可用或已达调用上限，本轮买家回复由规则兜底。');
+ if(res.fallbackReason==='output'&&aiOn)toast('本轮 AI 措辞未通过核对，已按条款回复。下一轮仍可使用 AI。');
+ else if(res.fallback)toast('模型暂不可用或已达调用上限，本轮买家回复由规则兜底。');
 }
 async function send(){
  const el=$('#draft'),text=el.value.trim();
