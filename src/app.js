@@ -31,8 +31,15 @@ const act=(key,label,cls='',ico='',title='')=>`<button type="button" class="${cl
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3900)}
 function save(){try{localStorage.setItem(storage,JSON.stringify(db))}catch{if(storageOK)toast('此浏览器无法保存，请在关闭页面前导出记录。');storageOK=false}}
 function display(scroll=true){
+ const lastPage=$('main')?.dataset.view;
+ const prior=Array.from(document.querySelectorAll('.lrow strong'),el=>el.textContent);
+ const lastStamp=$('.steps .chop')?.textContent;
  const page=view==='review'?reviewPage():view==='records'?records():view==='class'?classroom():desk();
- root.innerHTML=top()+`<main class="wrap">${page}</main>`;
+ root.innerHTML=top()+`<main data-view="${view}" class="wrap${lastPage!==view?' enter':''}">${page}</main>`;
+ if(lastStamp!==$('.steps .chop')?.textContent)$('.steps .chop')?.classList.add('land');
+ if(prior.length)document.querySelectorAll('.lrow strong').forEach((el,i)=>{
+  if(prior[i]!==el.textContent)el.classList.add('tick');
+ });
  if(scroll){
   if(view==='desk'&&pending)$('#reply')?.scrollIntoView({block:'start'});
   else window.scrollTo(0,0);
@@ -73,8 +80,8 @@ function modeInfo(){
 function top(){
  const m=modeInfo(),navKey=view==='desk'?'desk':(view==='class'?'class':'records');
  return `<header class="top"><div class="top-in">
-  <button type="button" class="brand" data-act="desk" aria-label="重谈一单 谈判台"><span class="seal">重</span><span><b>重谈一单</b><small>TRADEREPLAY</small></span></button>
-  <nav aria-label="主导航">${[['desk','谈判台'],['records','复盘记录'],['class','课堂工具']].map(([a,b])=>`<button type="button" data-act="${a}" class="${navKey===a?'on':''}">${b}</button>`).join('')}</nav>
+  <button type="button" class="brand" data-act="desk" aria-label="重谈一单 谈判台"><span class="seal" aria-hidden="true">重</span><span><b>重谈一单</b><small>TRADEREPLAY</small></span></button>
+  <nav aria-label="主导航">${[['desk','谈判台'],['records','复盘记录'],['class','课堂工具']].map(([a,b])=>`<button type="button" data-act="${a}" class="${navKey===a?'on':''}"${navKey===a?' aria-current="page"':''}>${b}</button>`).join('')}</nav>
   <div class="top-right"><button type="button" class="mode ${m.cls}" data-act="setup" title="${H(m.title)}"><i></i>${m.label}</button>${act('help','','iconbtn','help','使用指南')}</div>
  </div></header>`;
 }
@@ -95,17 +102,20 @@ async function api(name,data){
 
 /* ---------- desk ---------- */
 function letterCard(c){
- return `<article class="letter card">
+ return `<article class="letter">
   <div class="letter-head">
-   <span class="avatar" aria-hidden="true">${c.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</span>
-   <div class="who"><b>${c.name}</b><span>${c.company} · 采购经理 · ${c.country}${c.destination}</span></div>
-   <div class="stamp"><b>询盘 · 第 1 封</b><br>${c.sku} · USD</div>
+   <div class="who">
+    <div class="letter-id">${ic('mail',17)} 买家来信 <span>INQUIRY / 01</span></div>
+    <h2 lang="en">${c.name}</h2>
+    <div class="byline">${c.company} · 采购经理<span>${c.country}${c.destination}</span></div>
+   </div>
+   ${postmark(c)}
   </div>
   <div class="letter-body">
    <p class="en-text" lang="en">${c.letterHtml}</p>
-   ${db.translation?`<p class="zh-text"><b>译文</b>　${H(c.zh)}</p>`:''}
+   ${db.translation?`<p class="zh-text"><b>译文</b>${H(c.zh)}</p>`:''}
   </div>
-  <div class="letter-foot"><span>发送前请核对条件；未确认的意向不计入本单。</span>${act('info','查看条款背景','textlink')}</div>
+  <div class="letter-foot"><span>发信前核对条件，未确认的意向不计入本单。</span>${act('info','查看条款背景','textlink')}</div>
  </article>`;
 }
 function turnsHtml(c,r,canReplay=false,rid=''){
@@ -128,17 +138,23 @@ function turnsHtml(c,r,canReplay=false,rid=''){
 }
 function ledger(c,t,note){
  const bill=Trade.calc(c,t),g=goalStatus(bill,c),orig=Trade.calc(c,Trade.original(c));
- return `<div class="lhead"><div><h2>订单账本</h2><div class="sub">${note}</div></div><span class="usd">USD</span></div>
+ return `<div class="lhead">
+  <div><div class="letter-id">${ic('ledger',17)} 订单账本 <span>LEDGER</span></div><h2>${note}</h2></div>
+  <span class="usd">USD</span>
+ </div>
  <div class="lrows">
   <div class="lrow"><span>采购数量</span><strong>${c.qty.toLocaleString('en-US')} ${c.unit}</strong></div>
   <div class="lrow"><span>销售额<em>@ ${money(t.p,true)} / ${c.unit}</em></span><strong>${money(bill.income)}</strong></div>
   <div class="lrow"><span>基础成本<em>@ ${money(c.base,true)} / ${c.unit}</em></span><strong>${money(-bill.base)}</strong></div>
-  <div class="lrow sub"><span>${t.add?c.add:c.basic}<em>${t.add?`${money(c.extra,true)} / ${c.unit}`:'未包含，不计'}</em></span><strong>${money(-bill.extra)}</strong></div>
-  <div class="lrow sub"><span>${c.feeName}<em>${t.fee?(c.id==='cup'?'卖方承担':'7 天加急'):(c.id==='cup'?'买方自提':'21 天常规')}</em></span><strong>${money(-bill.fee)}</strong></div>
-  <div class="lrow total"><span>预计订单结余</span><strong class="${bill.net<0?'neg':bill.net>=c.goal?'pos':''}">${money(bill.net)}</strong></div>
+  <div class="lrow sub"><span><i>1</i>${t.add?c.add:c.basic}<em>${t.add?`@ ${money(c.extra,true)} / ${c.unit}`:'未包含，不计'}</em></span><strong>${money(-bill.extra)}</strong></div>
+  <div class="lrow sub"><span><i>2</i>${c.feeName}<em>${t.fee?(c.id==='cup'?'卖方承担':'7 天加急'):(c.id==='cup'?'买方自提':'21 天常规')}</em></span><strong>${money(-bill.fee)}</strong></div>
+  <div class="lrow total"><span>预计订单结余</span><strong class="${bill.net<0?'neg':bill.net>=c.goal?'pos':''}${money(bill.net).length>8?' long':''}">${money(bill.net)}</strong></div>
  </div>
- <div class="lgoal ${g.ok?'':'miss'}"><b>目标结余 ≥ ${money(c.goal)}</b><span class="hit">${g.ok?(g.label==='刚好达标'?'刚好达标':'已达标'):g.short}</span></div>
- <div class="lfoot"><span>原方案（${c.orig}）<br><b>结余 ${money(orig.net)}</b></span><span class="tr">按当前条款<br>保本 <b>${money(bill.min,true)}</b> · 达标 <b>${money(bill.target,true)}</b></span></div>`;
+ <div class="lgoal ${g.ok?'':'miss'}"><b>目标结余 <span>≥ ${money(c.goal)}</span></b><span class="hit">${g.ok?g.label:g.short}${g.ok?'':penCircle}</span></div>
+ <div class="lfoot">
+  <div><span>原方案 · ${c.orig}</span><b>结余 ${money(orig.net)}</b></div>
+  <div><span>当前条款 · 每${c.unit}单价</span><b>保本 ${money(bill.min,true)}　达标 ${money(bill.target,true)}</b></div>
+ </div>`;
 }
 function parseCard(c,p){
  const bill=Trade.calc(c,p.terms),g=goalStatus(bill,c);
@@ -186,14 +202,14 @@ function replyPanel(c){
  if(pending?.type==='offer')return banner+parseCard(c,pending);
  if(pending?.type==='block')return banner+blockCard(c,pending);
  return banner+`<section class="reply card" id="reply">
-  <div class="rhead"><span>你的回复　·　中文或英文均可</span><div class="rhead-acts">${act('translate',db.translation?'收起译文':'显示译文','textlink')}${act('stop','结束谈判','textlink dark')}</div></div>
+  <div class="rhead"><span>${ic('edit',17)} 回复买家 <small>中文或英文均可</small></span><div class="rhead-acts">${act('translate',db.translation?'收起译文':'显示译文','textlink')}${act('stop','结束谈判','textlink dark')}</div></div>
   <div class="draftbox">
-   <textarea id="draft" rows="2" maxlength="600" aria-label="回复买家" placeholder="输入你的回复，中文或英文均可…">${H(db.run.draft)}</textarea>
-   <button type="button" class="send" data-act="send">${ic('send',17)}核对并发送</button>
-  </div>
-  <div class="reply-foot">
-   <div class="reply-help">${act('hint','需要提示？','btn ghost','bulb')}${act('manual','自主报价','btn ghost','edit')}</div>
-   <span class="tip">Enter 发送 · Shift + Enter 换行</span>
+   <textarea id="draft" rows="2" maxlength="600" aria-label="回复买家" placeholder="在这里写下你的回复…">${H(db.run.draft)}</textarea>
+   <div class="reply-foot">
+    <div class="reply-help">${act('hint','需要提示？','btn ghost','bulb')}${act('manual','自主报价','btn ghost','edit')}</div>
+    <span class="tip">Enter 发送 · Shift + Enter 换行</span>
+    <button type="button" class="send btn solid" data-act="send">${ic('send',17)}核对并发送</button>
+   </div>
   </div>
  </section>`;
 }
@@ -201,27 +217,28 @@ function desk(){
  const c=cse(),r=db.run,acc=acceptOf(r),count=db.records.filter(x=>x.id===c.id&&x.student===db.student).length+1;
  const note=pending?.type==='offer'?'按待发送条款试算':acc?'按买家已接受条款':'按当前条款试算';
  const hasTalk=r.turns.length>0;
- return `<section class="hero">
-  <div class="hero-main">
-   <div class="crumb"><span class="tag">案例 ${c.no}</span><span>${c.title}</span><span class="sep">·</span><span>上海 → ${c.country}${c.destination}</span><span class="sep">·</span><span>${c.qty.toLocaleString('en-US')} ${c.unit}</span></div>
-   <h1>${c.headline}</h1>
-   <p>${c.subline}</p>
-  </div>
-  <div class="hero-side">
-   <div class="steps" aria-label="谈判进度"><b class="on"><i>1</i>读信与还盘</b><em></em><b class="${acc?'on':''}"><i>2</i>确认成交</b><em></em><b><i>3</i>复盘重谈</b></div>
-   <div class="goal-chip"><small>本单目标结余</small><strong>≥ ${money(c.goal)}</strong></div>
-   <div class="hero-links">${act('switch','切换案例','textlink')}${(r.turns.length||r.draft)?act('reset','重新开始本次谈判','textlink'):''}</div>
-  </div>
+ return `<section class="desk-title">
+  <div><h1>${c.headline.replace('<br>','')}</h1><p>${c.subline}</p></div>
+  ${flow(acc?1:0)}
  </section>
- <div class="desk-grid">
-  <div class="main-col">
-   ${letterCard(c)}
-   ${hasTalk?`<section class="talk"><div class="talk-head"><span class="kicker">往来记录</span><span>第 ${count} 次谈判 · ${r.turns.length} 轮</span></div>${turnsHtml(c,r)}</section>`:''}
-   ${replyPanel(c)}
-   <div class="desk-foot">${ic('bulb',16)}<span><b>不计入本单的钱：</b>${H(c.basicInfo)}</span></div>
+ <div class="order-sheet">
+  <div class="manifest">
+   <span class="ref">NO. ${c.sku}</span>
+   <span class="case-title">案例 ${c.no}　${c.title}</span>
+   <span class="route">${ic('ship',18)} 上海 ${ic('arrow',16)} ${c.country}${c.destination}</span>
+   <span class="qty">${ic('box',17)} ${c.qty.toLocaleString('en-US')} ${c.unit}</span>
+   <div class="case-tools">${(r.turns.length||r.draft)?act('reset','重新开始本次谈判','textlink','reset'):''}${act('switch','切换案例','textlink','switch')}</div>
   </div>
-  <aside class="ledger card" aria-label="订单账本">${ledger(c,stateTerms(),note)}</aside>
- </div>`;
+  <div class="desk-grid">
+   <div class="inbox">
+    ${letterCard(c)}
+    ${hasTalk?`<section class="talk"><div class="talk-head"><span class="kicker">往来记录</span><span>第 ${count} 次谈判 · ${r.turns.length} 轮</span></div>${turnsHtml(c,r)}</section>`:''}
+   </div>
+   <aside class="ledger" aria-label="订单账本"><div class="ledger-page">${ledger(c,stateTerms(),note)}</div></aside>
+   <div class="compose">${replyPanel(c)}</div>
+  </div>
+ </div>
+ <div class="desk-foot">${ic('bulb',17)}<span><b>本单核算说明　</b>${H(c.basicInfo)}</span></div>`;
 }
 
 /* ---------- review ---------- */
@@ -338,10 +355,10 @@ function reviewPage(){
  const selectOpts=`<option value="" ${p?'':'selected'}>卖方原始报价 · ${money(origBill.net)}</option>${others.map(x=>`<option value="${x.uid}" ${p&&p.uid===x.uid?'selected':''}>第 ${roundNo(x)} 轮 · ${stamp(x.end)} · ${money(x.bill.net)}</option>`).join('')}`;
  return `<section class="hero review-hero">
   <div class="hero-main"><div class="crumb"><span class="tag brick">复盘 · ${both?`第 ${roundNo(p)} → 第 ${roundNo(r)} 轮`:rightBill?'成交':'未成交'}</span><span>${c.title}</span><span class="sep">·</span><span>编号 ${H(r.student)}</span></div><h1>${title}</h1><p>${intro}</p></div>
-  <div class="hero-side">${stampInfo}</div>
+  <div class="hero-side">${flow(2)}${stampInfo}</div>
  </section>
  <div class="review-tools">
-  <div>${act('records','← 全部记录','btn ghost')}</div>
+  <div>${act('records','全部记录','btn ghost','back')}</div>
   <div class="right"><label class="compare-label">对照<select id="compare" data-id="${r.uid}" aria-label="对照记录">${selectOpts}</select></label>${act('export:'+r.uid,'导出本轮记录','btn','download')}</div>
  </div>
  <section class="rounds">${rcLeft}${rcRight}</section>
@@ -349,7 +366,7 @@ function reviewPage(){
  <section class="after">
   <div class="note-card"><label for="note">这一轮，你学到了什么？· 复盘笔记（自动保存）</label><textarea id="note" data-id="${r.uid}" maxlength="420" placeholder="哪一句改变了结余？下次你会先问什么？">${H(r.note||'')}</textarea><small>笔记只保存在当前浏览器；教师可在课堂视图查看匿名记录。</small></div>
   <div class="next"><div><div class="kicker">下一步</div>${c.id==='cup'?`<h3>换一道新题：帆布袋要不要加急？</h3><p>同样先找新增成本、算清盈亏，再给买家一份可行还盘。这次不看提示。</p>`:`<h3>回到保温杯，再谈一次</h3><p>把“先问清条件、再算账”的方法用到另一笔订单里。</p>`}</div>
-   <div class="btns">${c.id==='cup'?act('quiz','开始独立练习 →','btn solid','edit'):act('desk','返回谈判台 →','btn solid','arrow')}${act('rewind:'+r.uid+':0','重谈这一单','btn','undo')}${c.id==='cup'?act('desk','返回谈判台','btn ghost'):act('switch','切换案例','btn ghost','switch')}</div>
+   <div class="btns">${c.id==='cup'?act('quiz','开始独立练习','btn solid','edit'):act('desk','返回谈判台','btn solid','arrow')}${act('rewind:'+r.uid+':0','重谈这一单','btn','undo')}${c.id==='cup'?act('desk','返回谈判台','btn ghost'):act('switch','切换案例','btn ghost','switch')}</div>
   </div>
  </section>
  <details class="fulltalk card"><summary>完整对话与逐句重谈（${r.turns.length} 轮）</summary>${r.turns.length?turnsHtml(c,r,true,r.uid):'<p class="hint">本次没有对话记录。</p>'}</details>`;
@@ -357,11 +374,37 @@ function reviewPage(){
 
 /* ---------- records / classroom ---------- */
 function records(){
- const rows=db.records;
- return `<section class="hero page-hero"><div class="hero-main"><div class="crumb"><span class="tag">复盘记录</span><span>保存在当前浏览器</span></div><h1>每一笔成交，<br>都留着当时的原话。</h1><p>选择一笔记录查看账单与差额；回到任意一句重谈，原记录不会被覆盖。</p></div><div class="hero-side"><div class="goal-chip"><small>累计记录</small><strong>${rows.length} 笔</strong></div></div></section>
- ${rows.length?`<div class="list-tools"><span>共 ${rows.length} 笔 · 同一编号与案例可互相对照</span><div>${act('export','导出全部 CSV','btn','download')}${act('desk','开始新谈判','btn solid','arrow')}</div></div>
- <div class="rec-list">${rows.map(r=>{const c=CASES[r.id],t=recTerms(r),g=r.win?goalStatus(r.bill,c):null;return `<article class="rec-card card"><div class="rec-main"><div class="rec-meta"><span class="tag dark">案例 ${c.no}</span><span>${c.title}</span>${r.from?'<span class="pill">重谈</span>':''}${r.win?'':'<span class="pill warn">未成交</span>'}</div><h3>${stamp(r.end)} · 编号 ${H(r.student)} · ${r.turns.length} 轮</h3><p>${r.win?H(Trade.terms(c,t)):H(r.why||'未成交，未计入结余。')}</p></div><div class="rec-result"><small>${r.win?'订单结余':'本次结果'}</small><b class="${r.win?(r.bill.net<0?'neg':g.ok?'pos':'warn'):'muted'}">${r.win?money(r.bill.net):'未成交'}</b><span>${r.win?g.label:'不计入结余'}</span></div><div class="rec-acts">${act('review:'+r.uid,'查看复盘','btn')}</div></article>`}).join('')}</div>`:
- `<div class="card empty"><span class="seal big">重</span><h2>这里会保存每一次谈判</h2><p>完成一笔订单后，对照原话、条款与账单，再回到关键的一句重新谈。</p>${act('desk','开始第一轮谈判','btn solid','arrow')}</div>`}
+ const rows=db.records,won=rows.filter(r=>r.win),gain=won.filter(r=>r.bill.net>=CASES[r.id].goal);
+ return `<section class="record-head">
+  <div><div class="folio">TRADE REPLAY　/　RECORDS</div><h1>复盘记录</h1></div>
+  <dl class="totals"><div><dt>累计谈判</dt><dd>${rows.length}</dd></div><div><dt>已成交</dt><dd>${won.length}</dd></div><div><dt>达到目标</dt><dd>${gain.length}</dd></div></dl>
+ </section>
+ ${rows.length?`<div class="list-tools"><span>同一编号与案例可对照账单和原话。从任意一句重谈，原记录会保留。</span><div>${act('export','导出全部 CSV','textlink','download')}${act('desk','开始新谈判','btn solid','arrow')}</div></div>
+ <div class="rec-list">${rows.map(r=>{
+  const c=CASES[r.id],t=recTerms(r),g=r.win?goalStatus(r.bill,c):null;
+  return `<article class="rec-entry">
+   <div class="rec-main">
+    <div class="rec-meta">案例 ${c.no}　/　${stamp(r.end)}　/　编号 ${H(r.student)}　/　${r.turns.length} 轮</div>
+    <h2>${c.title}${r.from?'<small>重谈</small>':''}${r.note?.trim()?'<span class="chop noted" title="已保存复盘笔记">已复盘</span>':''}</h2>
+    <p>${r.win?H(Trade.terms(c,t)):H(r.why||'谈判结束，双方未确认订单。')}</p>
+   </div>
+   <div class="rec-result">
+    <div><span class="chop">${!r.win?'未成交':!g.ok?'未达标':'已成交'}</span>
+    <span>${r.win?'成交结余':'本次结果'}</span><b class="${r.win?(r.bill.net<0?'neg':g.ok?'pos':''):''}">${r.win?money(r.bill.net):'未成交'}</b></div>
+    <p class="pen">${r.win?g.label.replace('预计亏损','亏损')+'。'+(g.ok?'哪条约定帮你守住了结余？':c.id==='cup'?'再看礼盒和运费由谁承担。':'再算算加印和加急的成本。'):'未计入结余，回到关键一句再试。'}</p>
+   </div>
+   ${act('review:'+r.uid,'查看复盘','textlink','arrow')}
+  </article>`;
+ }).join('')}</div>`:
+ `<article class="blank-paper">
+   <header><h2>谈判复盘单</h2><div class="folio">编号 ${H(db.student)}　 /　 NO. ____</div></header>
+   <div class="sheet-labels"><span>案例</span><span>成交条款</span><span>订单结余</span></div>
+   <div class="blank-lines">
+    <p class="pen">谈完第一单，来这里复盘。</p>
+    <p>对照原话、条款和账单，回到关键的一句重谈。原记录会保留。</p>
+    ${act('desk','开始第一轮谈判','btn solid','arrow')}
+   </div>
+  </article>`}
  <p class="hint privacy">记录只保存在当前浏览器。清除浏览数据、换设备或更换端口前，请先导出。共享设备上的匿名编号与记录彼此可见。</p>`;
 }
 function scoreRows(){return [...db.quizzes,...db.imports]}
@@ -422,26 +465,58 @@ function answer(a){
  const fillText=resultOk?`你填写的结余 ${money(a.result)} 与按条款计算的结果一致。`:`你填写的结余为 ${money(a.result)}，与按所选条款计算的 ${money(alt.net)} 不一致，因此“算对新方案结余”这一项不得分。`;
  open('独立练习 · 答卷',`<div class="result ${a.points>=8?'good':a.points>=5?'mid':'bad'}"><div><small>规则初评</small><b>${a.points} / 10</b></div><div class="result-meta">${H(a.student)}<br>${stamp(a.end)}<br>教师须复核文字与条款是否一致</div></div>
   <h4>照单全收（7 分）</h4>
-  <div class="answer-rows">${fields.map(([k,s,ok,pt])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><strong>${money(a[k])}</strong><small>${ok?'✓ 正确':'✗ 应为 '+money(bill[k])}</small></div>`).join('')}</div>
+  <div class="answer-rows">${fields.map(([k,s,ok,pt])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><strong>${money(a[k])}</strong><small>${ok?ic('check',15)+' 正确':ic('close',15)+' 应为 '+money(bill[k])}</small></div>`).join('')}</div>
   <h4>还盘方案（3 分）</h4>
   <blockquote class="quoted">${H(a.message)}</blockquote>
   <div class="terms readonly">${termGrid(c,a.terms)}</div>
-  <div class="answer-rows">${[['写出了回复',hasMsg,1,'不得分'],['算对新方案结余',resultOk,1,resultOk?'正确':'应为 '+money(alt.net)],['所选条款满足双方约束',termsOk,1,'未满足']].map(([s,ok,pt,note])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><small>${ok?'✓ 得分':'✗ '+note}</small></div>`).join('')}</div>
+  <div class="answer-rows">${[['写出了回复',hasMsg,1,'不得分'],['算对新方案结余',resultOk,1,resultOk?'正确':'应为 '+money(alt.net)],['所选条款满足双方约束',termsOk,1,'未满足']].map(([s,ok,pt,note])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><small>${ok?ic('check',15)+' 得分':ic('close',15)+' '+note}</small></div>`).join('')}</div>
   <div class="feedback ${termsOk?'good':'warn'}"><b>约束核对：</b>${clauseText}<br><b>填写核对：</b>${fillText}</div>
   <p class="hint">评分只反映结构化的数字与条款；文字表达是否与表单一致，请教师复核。答卷保存在当前浏览器，可在“课堂工具”中导出。</p>`,act('close','完成','btn solid'));
 }
 function classroom(){
  const rows=scoreRows(),sum=rows.reduce((s,a)=>s+a.points,0),mine=db.quizzes.filter(x=>x.student===db.student);
- return `<section class="hero page-hero"><div class="hero-main"><div class="crumb"><span class="tag">课堂工具</span><span>当前匿名编号 ${H(db.student)}</span></div><h1>换一道题，<br>还找得到那两项成本吗？</h1><p>独立练习用于检验迁移：不看提示，找出新增成本，算清盈亏，再给买家一份可行还盘。</p></div><div class="hero-side"><div class="hero-links">${act('student','更换匿名编号','textlink','user')}</div></div></section>
- <div class="lesson-grid">
-  <article class="card panel lesson"><div class="eyebrow">独立练习　/　约 5 分钟</div><h2>帆布袋要不要加急？</h2><p>2,000 个帆布袋，买家要求维持原价、加印标志、7 天交货，但说 21 天也能接受。找出两笔额外成本，算清照单全收的盈亏，再给出一份可行还盘。</p><div class="meta-list"><span>共 10 分：照单全收 7 分 · 还盘 3 分</span><span>提交后立即显示逐项核对</span></div>${act('quiz','开始独立练习 →','btn solid','edit')}</article>
-  <article class="card panel lesson"><div class="eyebrow">收集匿名答卷</div><h2>导出与合并</h2><p>每位同学导出自己的答卷 JSON，老师在自己的设备上多选导入。不会自动上传或联网同步；重复编号会自动跳过。</p><div class="actions">${act('share','导出我的答卷','btn','download')}${act('import','导入答卷','btn','upload')}</div><input id="files" type="file" accept=".json" multiple hidden><small class="muted-note">当前编号已有 ${mine.length} 份答卷；同一学生的多次练习分别统计。</small></article>
- </div>
- <article class="card panel roster"><div class="paneltitle"><h3>答卷汇总</h3>${rows.length?act('grades','导出成绩 CSV','btn','download'):''}</div>
+ const aiTitle=aiOn?'查看 AI 设置':cloud||(!LOCAL_LIMITS&&aiMode==='local')?'开启 AI 买家':'AI 买家使用说明';
+ const aiNote=aiOn?'DeepSeek 负责理解回复与买家措辞。报价、成交及结余由程序核对。':cloud?'用课堂体验码连接 DeepSeek。没有体验码也可以用规则模式练习。':LOCAL_LIMITS?'本文件使用离线规则。请到线上版开启 AI 买家，或直接开始下面的独立练习。':aiMode==='local'?'在本机连接 DeepSeek，或直接使用规则模式练习。':'云端模型尚未配置，当前可用规则模式练习。';
+ return `<section class="class-title">
+  <h1>课堂工具</h1>
+  <div>匿名编号 <b>${H(db.student)}</b>${act('student','更换匿名编号','textlink','user')}</div>
+ </section>
+ <section class="lecture">
+  <div class="ai-section">
+   <div><div class="folio">CLASSROOM　/　谈判演示</div><h2>${aiOn?'AI 买家已开启':'AI 买家模拟谈判'}</h2>
+    <p>${aiNote}</p></div>
+   ${act('setup',aiTitle,'btn solid ai-button','arrow')}
+  </div>
+  <section class="lesson-section">
+   <div class="section-no">01</div>
+   <div class="section-content">
+    <div class="section-head"><h2>独立练习</h2><span>约 5 分钟　/　10 分</span></div>
+    <h3>帆布袋要不要加急？</h3>
+    <p>2,000 个帆布袋，买家要求维持原价、加印标志、7 天交货，但说 21 天也能接受。不看提示，找出两笔额外成本，算清照单全收的盈亏，再给出一份可行还盘。</p>
+    <small>照单全收 7 分　·　还盘方案 3 分　·　提交后立即显示逐项核对</small>
+   </div>
+   <div class="lesson-acts">${act('quiz','开始独立练习','btn','edit')}</div>
+  </section>
+  <section class="lesson-section">
+   <div class="section-no">02</div>
+   <div class="section-content"><h2>导出与合并</h2>
+    <p>同学导出匿名答卷 JSON，老师在本机批量导入。系统跳过重复答卷，不自动上传或同步。</p>
+    <small>当前编号已有 ${mine.length} 份答卷，同一学生的多次练习分别统计。</small>
+   </div>
+   <div class="lesson-acts">${act('share','导出我的答卷','textlink','download')}${act('import','导入答卷','textlink','upload')}</div>
+   <input id="files" type="file" accept=".json" multiple hidden>
+  </section>
+  <section class="lesson-section roster">
+   <div class="section-no">03</div>
+   <div class="section-content">
+    <div class="section-head"><h2>答卷汇总</h2>${rows.length?act('grades','导出成绩 CSV','textlink','download'):''}</div>
   <div class="stats"><div>参与编号<b>${new Set(rows.map(a=>a.student)).size}</b></div><div>答卷数<b>${rows.length}</b></div><div>平均初评分<b>${rows.length?(sum/rows.length).toFixed(1):'—'}</b></div><div>首单结余算对<b>${rows.length?rows.filter(a=>a.net===-20000).length+' / '+rows.length:'—'}</b></div></div>
   ${rows.length?`<div class="ans-list">${rows.map(a=>`<div class="ans-card"><div><b>${H(a.student)}</b><span>${stamp(a.end)}</span><span>${db.imports.includes(a)?'已导入':'本机提交'}</span></div><strong class="${a.points>=8?'pos':a.points>=5?'warn':'neg'}">${a.points} / 10</strong>${act('ans:'+a.uid,'查看答卷','btn')}</div>`).join('')}</div>`:`<div class="roster-empty"><p>还没有答卷。完成独立练习后，答卷会自动出现在这里；也可以导入同学导出的 JSON 文件。</p></div>`}
-  <p class="hint">初评只核算输入字段与条款，不判断还盘文字是否与条款一致，需教师复核。共享设备上的记录与编号彼此可见。</p></article>
- <div class="class-foot">${act('export','导出谈判记录 CSV','btn ghost','download')}${act('clear','清除本机记录','btn ghost')}</div>`;
+    <small>初评只核算输入字段与条款，文字与条款是否一致需教师复核。共享设备上的记录与编号彼此可见。</small>
+   </div>
+  </section>
+ </section>
+ <div class="class-foot">${act('export','导出谈判记录 CSV','textlink','download')}${act('clear','清除本机记录','textlink dark')}</div>`;
 }
 
 /* ---------- data actions ---------- */
@@ -544,7 +619,7 @@ function setup(){
  ${aiOn?`<div class="insight">已启用 ${H(model)}，密钥仅保存在本机服务内存中。关闭服务或断开后不再保留。</div>`:`<label>DeepSeek API Key<input type="password" id="secret" autocomplete="off" placeholder="仅在本机填写"></label><p class="hint">密钥仅在本机服务内存中使用；连接会发送一次短测试请求。没有 Key 时可继续使用规则模式或“自主报价”。</p>`}<div role="alert" id="status" class="red"></div>`,act('close','返回','btn')+act(aiOn?'off':'connect',aiOn?'断开连接':'测试并连接','btn solid','key'));
 }
 function help(){
- open('如何完成一次谈判',`<div class="guide"><h3>1　读信，核对条件</h3><p>你是出口商，目标写在页面右上与订单账本里。左侧是买家来信：每个新增条件都会对应账本里的一行成本。可以直接输入自然语言，也可以用“自主报价”。</p>
+ open('如何完成一次谈判',`<div class="guide"><h3>1　读信，核对条件</h3><p>你是出口商，目标写在订单账本里。买家来信中的每个编号都对应账本里的一行成本。可以直接输入自然语言，也可以用“自主报价”。</p>
  <h3>2　先核对，再发送</h3><p>系统把回复识别为报价后，会先给出三条款确认卡：单价、定制、运费/交期，以及预计结余。修改或确认后才会发送。识别没有把握、或出现题设外条件时，系统不会静默发送。</p>
  <h3>3　买家接受后，确认成交</h3><p>买家回复“可以接受”后，仍需你点“确认成交”才生成结算单；接受状态会一直保留，后面再问问题也不会丢。未获接受的提议不能结算。</p>
  <h3>4　复盘，从那一句重谈</h3><p>复盘页并排对照两轮原话、条款与账单。可以写笔记、导出记录，或从关键一句重谈；旧记录不会被覆盖。</p>

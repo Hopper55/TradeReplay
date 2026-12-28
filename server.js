@@ -7,7 +7,7 @@ const MAX_BODY=24000;
 const SECURITY_HEADERS={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
  'Referrer-Policy':'same-origin',
- 'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+ 'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 };
 function envInt(name,fallback){const n=Number(process.env[name]);return Number.isFinite(n)&&n>0?Math.floor(n):fallback}
 function makeConfig(opts={}){
