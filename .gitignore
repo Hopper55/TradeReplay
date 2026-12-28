@@ -17,6 +17,10 @@ credentials*.json
 !package-lock.json
 !vercel.json
 .vercel/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.envrc
 exports/
 data/
 *.sqlite*

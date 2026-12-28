@@ -1,71 +1,613 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#116b62"><link rel="icon" href="data:,">
-<title>重谈一单 · TradeReplay</title><style>*{box-sizing:border-box}
-.cloudnote{display:grid;gap:6px;background:var(--tint);border-left:3px solid var(--teal);border-radius:8px;padding:16px;margin-bottom:18px;color:var(--dark);line-height:1.6}
-.cloudnote b{font-size:16px}
-.cloudnote span{font-size:13px}
-#status:not(:empty){margin-top:12px;line-height:1.6;color:#9e4b10}
-:root{--ink:#192d3b;--muted:#647687;--line:#e1e8ea;--teal:#087669;--dark:#065a51;--tint:#e7f6f0;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14px;color:var(--ink);background:#f4f7f8;font-variant-numeric:tabular-nums}
-body,h1,h2,h3,h4,p,blockquote{margin:0}body:has(dialog[open]){overflow:hidden}body{min-width:320px}button,textarea,input,select{font:inherit;color:inherit}
-button,select,summary{cursor:pointer}button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;font-weight:500;line-height:1.4;transition:background-color .16s,color .16s,border-color .16s}button:disabled{cursor:wait;opacity:.65}
-button:focus-visible,summary:focus-visible{outline:3px solid #72cabb;outline-offset:3px}
-svg{flex-shrink:0;vertical-align:middle}h1{font-size:26px;line-height:1.35;letter-spacing:-.6px}h2{font-size:21px}h3{font-size:16px;line-height:1.45}h4{font-size:14px}small{color:var(--muted);font-size:12px;font-weight:400}
-.frame{width:min(1216px,91%);margin:auto}.topbar{background:white;border-bottom:1px solid var(--line)}.nav,.brand,.right,nav,.titleline,.titleline>div,.steps b,.row,.chat header,.editfoot,.goal,.quick,.under,.under span,.actions,.paneltitle,.comphead,dialog header,dialog footer,.record,.approve{display:flex;align-items:center}
-.nav{height:75px;gap:clamp(28px,6vw,92px)}.brand{gap:11px;white-space:nowrap}.brand b{display:block;font-size:19px;letter-spacing:1.5px;line-height:1.2}.brand small{display:block;color:#58706f;font-size:12px;letter-spacing:.4px;font-weight:600;margin-top:2px}
-nav{height:100%;gap:34px}nav button{font-size:15px;color:#516273;position:relative;height:100%;white-space:nowrap;gap:8px}nav button.active,nav button:hover,.link,.teal{color:var(--teal)}nav button.active{font-weight:650}nav button.active:after{content:"";height:3px;background:var(--teal);position:absolute;bottom:-1px;left:0;right:0;border-radius:2px 2px 0 0}
-.right{margin-left:auto;gap:15px}.mode,.secondary,.chip{background:white;border:1px solid #dbe4e6}.mode{padding:7px 12px;border-radius:30px;font-size:13px;color:#48606e}
-.dot{display:inline-block;width:7px;height:7px;background:#e5a037;border-radius:50%}.green{background:#13b184}.icon{color:#647789;border-radius:9px;padding:8px}.nav .icon svg{width:21px;height:21px}.icon:hover,.plain:hover,.subtle:hover,.mode:hover{background:#f0f5f6;color:var(--teal)}
-.titleline{justify-content:space-between;gap:10px;margin:28px 0 22px;min-height:36px}.titleline>div{gap:14px}
-.index,.eyebrow{font-size:13px;font-weight:650;color:var(--teal);letter-spacing:.4px}.index{background:#dff2ed;border:1px solid #cae8de;padding:5px 10px;border-radius:7px}
-.subtle,.plain{color:#657887;border-radius:7px;padding:6px 8px;font-size:13px}.subtle svg,.plain svg,.chip svg,.link svg,.translate svg{width:16px;height:16px}
-.steps{font-size:13px;color:#7a8e9a}.steps b{gap:8px;font-weight:500}.steps i{font:600 12px/22px "Segoe UI",sans-serif;width:22px;height:22px;border-radius:50%;background:#e6ecef;text-align:center;color:#6d7e8d}.steps .current{font-weight:650;color:var(--teal)}.current i{background:var(--teal);color:white}.steps em{width:34px;border-top:1px solid #cad6da}
-.desk{display:grid;grid-template-columns:minmax(318px,32.5%) minmax(0,1fr);gap:22px;align-items:stretch}
-.card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 10px #152d4205,0 1px 3px #152d4204;border-radius:18px;min-width:0}
-.sheet{overflow:hidden;display:flex;flex-direction:column}.illustration{position:relative;flex:1 0 auto;min-height:146px;max-height:225px;aspect-ratio:480/230;width:100%}.scene{width:100%;height:100%;display:block}
-.serial{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:6px;background:#ffffffed;padding:6px 10px;border-radius:8px;color:#254a50;font-size:12px;font-weight:600}.serial svg{width:15px}
-.sheetbody{padding:22px 24px 24px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.sheet h3{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:17px}.sheet h3 svg,.goal svg{color:var(--teal)}.sheet h3 small{margin-left:auto;letter-spacing:.8px;font-weight:500;font-size:11px}
-.row{justify-content:space-between;gap:12px;min-height:37px}.row span{color:#546777}.row strong{font-size:15px;font-weight:600}.row small{font-size:13px;color:#71808a}
-.extra{margin-top:10px;padding-top:14px;border-top:1px dashed #d6e0e4}.extra h4{font-size:13px;color:#778894;font-weight:500;margin-bottom:4px}.goal{padding:15px 16px;gap:8px;color:#096a5d;background:#e7f6f0;border-radius:11px;margin-top:17px}.goal strong{font-size:20px;margin-left:auto;font-weight:650}.goal b{font-size:14px;font-weight:600}
-.chat{display:flex;flex-direction:column;min-height:clamp(550px,calc(100dvh - 252px),660px);overflow:hidden}
-.chat header{padding:18px 24px;gap:13px;border-bottom:1px solid #edf1f2}.headpic{position:relative}.headpic:after{content:"";position:absolute;width:10px;height:10px;background:#22b58a;bottom:0;right:0;border:2px solid white;border-radius:50%}.portrait{width:45px;height:45px;border-radius:50%}
-.chat h3{font-size:17px}.chat header p{font-size:12.5px;margin-top:3px;color:var(--muted)}.chat header p span{margin:0 3px}.round{font-size:13px;color:#5a6d7a;padding:4px 11px;border-radius:20px;background:#f3f6f8}
-.stream{overflow:auto;flex:1 1 0;height:0;min-height:215px;padding:0 26px 10px;scrollbar-width:thin;scrollbar-color:#ccdcdd transparent}
-.start{display:flex;justify-content:center;align-items:center;font-size:12px;color:#8998a4;margin:23px auto 20px;gap:12px}.start:before,.start:after{content:"";width:42px;height:1px;background:#e9eef0}
-.incoming{width:fit-content;max-width:88%;margin:13px 0}.bubble{background:#f2f6f7;border-radius:4px 15px 15px;padding:17px 20px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}.english{font:400 16px/1.58 "Segoe UI",Arial,sans-serif;color:#1e3242}.zh{color:#586c79;border-top:1px solid #dae4e6;padding-top:11px;margin-top:11px;line-height:1.75;font-size:14px}
-.translate,.link{font-size:13px;font-weight:550}.translate{color:#14796e;gap:6px;margin:9px 0 0 3px}.translate:hover,.link:hover{text-decoration:underline}.source{display:inline-block;margin-top:6px;font-size:11px;color:#8898a2}
-.outgoing{display:flex;align-items:flex-end;flex-direction:column;gap:6px;margin:14px 0}.outgoing>div{background:var(--teal);color:white;max-width:88%;border-radius:15px 4px 15px 15px;padding:12px 16px;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.outgoing small{display:block;color:#defff4;margin-top:5px}
-.tools{padding:12px 24px 23px}.quick{gap:9px;flex-wrap:wrap;margin-bottom:13px}.chip{padding:7px 12px;border-radius:20px;color:#405764;font-size:13px}.chip svg{color:#267e73}.chip:hover,.secondary:hover{color:var(--teal);background:#f3fbf9;border-color:#91cbbf}
-.editor{border:1.5px solid #cedadd;border-radius:14px;padding:13px 14px 12px;transition:border-color .16s,box-shadow .16s}.editor:focus-within{border-color:#16877b;box-shadow:0 0 0 3px #0c8b7512}
-textarea{display:block;resize:vertical;min-height:72px}textarea::placeholder,input::placeholder{color:#899ba7}
-.editor textarea{resize:none;border:0;outline:0;width:100%;padding:0 2px;min-height:51px;font-size:15px;line-height:1.65}
-.editfoot{margin-top:6px;gap:15px}.editfoot .plain{padding:5px}.tip{margin-left:auto;color:#8696a0;font-size:11.5px}
-.primary,.secondary,.danger{border-radius:9px;min-height:38px;line-height:1.4;padding:9px 16px;font-weight:600;white-space:nowrap}.primary{color:white;background:var(--teal)}.primary:hover{background:var(--dark)}.danger{background:#ac422c;color:white}.send{min-width:95px}.send svg{width:17px}
-.under{justify-content:space-between;margin:16px 2px 24px;font-size:12px;color:#748491;gap:10px}.under span{gap:6px}
-.approve{gap:8px;line-height:1.65;padding:9px 12px;color:var(--teal);background:#eaf8f1;border-radius:12px;font-size:13px}.approve .primary{margin-left:auto;min-height:33px;padding:7px 12px}
-dialog{color:var(--ink);border:0;border-radius:20px;box-shadow:0 22px 94px #10263140;width:min(500px,93vw);max-height:92dvh;padding:0;overscroll-behavior:contain}
-dialog::backdrop{background:#0c223756;backdrop-filter:blur(3px)}dialog.wide{width:min(710px,95vw)}dialog header,dialog footer{padding:15px 25px;gap:12px;position:sticky;z-index:1;background:white}dialog header{top:0;border-bottom:1px solid var(--line);justify-content:space-between}dialog footer{bottom:0;justify-content:flex-end;border-top:1px solid var(--line)}dialog footer .plain{margin-right:auto}
-.dialogbody{padding:20px 26px}dialog p,.panel p{line-height:1.8;color:#516573;margin:8px 0 14px}dialog h4{margin:20px 0 10px}dialog p:first-child{margin-top:0}dialog p:last-child{margin-bottom:0}dialog .row{border-bottom:1px solid #edf2f3;min-height:43px}
-label{display:block;font-size:13px;font-weight:600;line-height:1.6;margin:12px 0;min-width:0}
-input,select,dialog textarea{width:100%;min-width:0;padding:11px;border:1px solid #cfdbdd;border-radius:8px;background:white;font-size:14px;outline-color:var(--teal);font-weight:400}label input,label select,dialog textarea{display:block;margin-top:6px}
-.hint,.infobar{font-size:13px;color:var(--muted);line-height:1.8;margin:12px 0}blockquote,.insight{background:#f2f6f7;border-radius:10px;line-height:1.7;padding:13px 16px;margin:12px 0;overflow-wrap:anywhere}blockquote{border-left:3px solid #66ac9e;white-space:pre-line}blockquote b{color:var(--teal)}
-.formgrid,.grid2,.cases,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.formgrid label{margin:4px 0}.grid2,.cases{grid-template-columns:1fr 1fr;gap:18px}.case{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left}.case:hover{border-color:var(--teal)}.case strong{font-size:16px;display:block;margin:14px 16px 0}.case p{font-size:13px;margin:5px 16px 16px!important}
-#toast{position:fixed;z-index:10;bottom:4vh;left:50%;transform:translateX(-50%);padding:12px 22px;border-radius:12px;background:#142e39;color:white;opacity:0;transition:.2s;pointer-events:none}#toast.show{opacity:1}
-#status,.red,.row.red strong,.row.red span{color:#b44731}
-.result{background:#e5f7ef;padding:17px 22px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;color:#056454}.result.loss{background:#fff0e7;color:#ad4723}.result.neutral{background:#f2f5f7;color:#3e5265}.result b{font-size:30px;display:block}.result div:last-child{text-align:right}.result small{display:block;color:inherit;margin:3px 0;font-size:13px}.infobar{margin:0 0 12px}
-.comphead,.paneltitle,.record{justify-content:space-between;gap:12px}.comphead{margin:18px 0 10px}.comphead select{width:auto;max-width:64%;font-size:13px;padding:7px}
-table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 10px;text-align:right;font-size:13px;border-bottom:1px solid var(--line)}th{background:#f3f6f7}th:first-child,td:first-child{text-align:left}tr:last-child td{font-weight:bold}.breakdown{overflow:auto}
-details{padding:12px 0;border-block:1px solid var(--line);margin:18px 0}summary{color:var(--teal);font-weight:600}.reflection{margin-bottom:0}.panel{padding:26px}.panel h2{margin-top:12px}.roster{margin-top:20px}.paneltitle{padding-bottom:16px}.paneltitle span,.record p,.recterms{font-size:13px;color:var(--muted)}.record{border-top:1px solid var(--line);padding:19px 0}.record p{margin:6px 0 0}.record h3 small{padding:3px 8px;border-radius:6px;margin-left:8px;background:var(--tint);color:var(--teal)}.record>b{font-size:17px}.actions{gap:10px;flex-wrap:wrap}.stats{grid-template-columns:repeat(4,1fr);margin:8px 0 20px}.stats div{background:#f2f7f7;color:#59707a;border-radius:12px;padding:16px}.stats b{display:block;margin-top:6px;color:#1e3f44;font-size:24px}.empty{text-align:center;padding:80px 0}.empty svg{color:var(--teal)}.empty .primary svg{color:white}
-@media(min-width:901px) and (max-height:820px){
-.nav{height:63px}.titleline{margin:18px 0 14px}.sheetbody{padding:16px 21px}.sheetbody .row{min-height:32px}.goal{margin-top:10px;padding:10px 13px}.illustration{height:clamp(144px,21vh,172px);min-height:0}.extra{margin-top:7px;padding-top:9px}.chat{min-height:calc(100dvh - 190px)}.chat header{padding:13px 22px}.tools{padding:8px 20px 16px}.start{margin:16px 0 13px}.bubble{padding:13px 16px}.under{margin-top:10px}.quick{margin-bottom:9px}.sheet h3{margin-bottom:6px}.editor{padding:10px 12px}.editor textarea{min-height:42px;line-height:1.4}}
-@media(max-width:1080px){.frame{width:94%}.nav{gap:30px}nav{gap:23px}.desk{gap:14px}.tools{padding-inline:16px}.chip{font-size:12px;padding:7px 9px}.tip{display:none}.editfoot .plain{margin-right:auto}.chat header{padding-inline:18px}.quick{gap:6px}.incoming{max-width:96%}}
-@media(max-width:900px){.nav{height:auto;flex-wrap:wrap;padding:11px 0 0;gap:10px}.nav nav{order:3;width:100%;height:42px;justify-content:space-around;gap:8px}.nav .right{gap:5px}.brand b{font-size:17px}nav button{font-size:13px}nav svg{width:16px}.titleline{margin:17px 0}.titleline>div{gap:9px}.steps{display:none!important}h1{font-size:21px}.frame{width:94%}.desk,.grid2{grid-template-columns:1fr}.sheet{display:grid;grid-template-columns:31% 1fr}.illustration{height:100%;width:100%;max-height:none;aspect-ratio:auto}.sheetbody{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:12px 16px}.sheetbody .row{min-height:29px;font-size:13px}.sheetbody .row strong{font-size:14px}.extra{display:contents}.extra h4,.sheet h3{display:none}.goal{grid-column:2;grid-row:3;margin:0;padding:3px 6px;justify-content:space-between}.goal strong{font-size:15px}.goal b{font-size:12px}.goal svg{display:none}.chat{height:570px;min-height:0}.recterms{display:none}.under{flex-wrap:wrap}.panel{padding:18px}.record{flex-wrap:wrap}.paneltitle span{display:none}}
-@media(max-width:610px){.titleline .index{padding:5px;font-size:11px}.titleline>div{width:100%}.titleline .subtle{margin-left:auto;padding:4px;font-size:12px}.titleline h1{font-size:19px}.desk{gap:12px}.sheet{display:flex}.illustration{display:none}.sheetbody{padding:10px 12px;gap:1px 14px}.sheetbody .row{font-size:12px;gap:4px;min-height:25px}.sheetbody .row strong,.sheetbody .row small{font-size:12px}.goal{padding:3px 5px;gap:2px}.goal strong{font-size:13px}.chat{height:clamp(465px,calc(100dvh - 305px),650px)}.chat header{padding:11px 13px;gap:8px}.portrait{width:39px;height:39px}.chat h3{font-size:15px}.chat header p{font-size:11px}.chat header .right{gap:0}.round{font-size:11px;padding:4px 6px}.start{margin:11px 0 9px}.stream{padding:0 12px;min-height:100px}.incoming{max-width:99%;margin-top:10px}.bubble{padding:10px 13px}.english{font-size:14px;line-height:1.5}.zh{font-size:13px;line-height:1.55;margin-top:7px;padding-top:7px}.tools{padding:9px 10px 11px}.quick{flex-wrap:nowrap;overflow:auto;margin-bottom:9px;gap:6px}.chip{flex-shrink:0;padding:6px 9px}.chip svg{display:none}.editor{padding:7px 9px}.editor textarea{min-height:39px;font-size:14px;line-height:1.45}.editfoot{margin-top:3px}.send{min-height:32px;padding:6px 12px;min-width:72px}dialog header,dialog footer{padding:12px 15px;gap:6px}dialog h2{font-size:18px}.dialogbody{padding:15px}.formgrid,.stats{grid-template-columns:1fr 1fr}.formgrid label:last-child:nth-child(odd){grid-column:span 2}.cases{grid-template-columns:1fr}.case>div{height:120px}.comphead select{font-size:12px}.primary,.secondary,.plain{font-size:13px;padding-inline:10px}td,th{font-size:12px;padding:9px 4px}.result{padding:12px}.result b{font-size:23px}.panel .record{gap:8px}.panel .record h3{font-size:14px}.record p{font-size:11px}.record>b{font-size:14px}#toast{width:max-content;max-width:88%}.under span{align-items:flex-start}.sheetbody .row strong{white-space:nowrap}.brand{gap:7px}.nav .icon{padding:5px}.serial{display:none}.chat header .icon{padding:5px}}
-@media(max-width:390px){.sheetbody .row small{display:none}.chat header p{font-size:10px}.round{display:none}.nav nav svg{display:none}.chip{padding:6px 7px}.sheetbody .row{font-size:11px}.quick{gap:4px}.chat header .right{margin-left:auto}.mode{font-size:12px}.titleline .subtle svg{display:none}}
-</style></head>
-<body><div id="root"></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script>(()=>{'use strict';
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2ede2">
+<meta name="color-scheme" content="light">
+<title>重谈一单 · TradeReplay｜外贸谈判模拟：读懂条件，算清代价，再谈一次</title>
+<meta name="description" content="重谈一单 TradeReplay 是一道外贸谈判模拟题：买家同意你的报价，条件却变了。读懂询盘里的条件、对照订单账本算清代价，再回到那句话重谈一次。支持自然语言回复、逐项核对、整页复盘与课堂独立练习。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="重谈一单 · TradeReplay｜买家没压价，为什么这单还会亏？">
+<meta property="og:description" content="一道外贸谈判模拟题：读懂条件，算清代价，再回到那句话重谈一次。">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23155446'/%3E%3Ctext x='32' y='45' font-family='Songti SC,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23f7f2e6'%3E%E9%87%8D%3C/text%3E%3C/svg%3E">
+<style>/* 重谈一单 · TradeReplay — 纸面账本 / Editorial Ledger */
+:root{
+  --paper:#f2ede2; --paper-deep:#e9e2d2; --surface:#fbf8f0; --surface-2:#f6f1e6;
+  --ink:#1b2521; --ink-2:#3c443e; --muted:#68665a; --faint:#6a6657;
+  --line:#d6cdb8; --line-strong:#b3a78d; --line-soft:#e7dfcd;
+  --forest:#155446; --forest-deep:#0f3f35; --tint:#e3ede5;
+  --brick:#a83a2c; --brick-soft:#f5e2dc; --amber:#8f5d12; --amber-soft:#f4e8d2;
+  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --latin:"Georgia","Times New Roman",serif;
+  --shadow:0 18px 40px -28px rgba(40,32,18,.38);
+  font-size:16px; color:var(--ink); background:var(--paper);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5;
+  background:
+    linear-gradient(90deg,transparent 0 71px,rgba(168,58,44,.12) 71px 72px,transparent 72px),
+    var(--paper);
+  background-attachment:fixed;
+  min-height:100vh;overflow-x:hidden;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:wait;opacity:.6}
+svg{flex:none;vertical-align:middle}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px;border-radius:2px}
+.en{font-family:var(--latin)}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.amount{font-family:var(--latin);font-weight:400;letter-spacing:-.01em}
+.neg{color:var(--brick)} .pos{color:var(--forest)} .warn{color:var(--amber)} .muted{color:var(--faint)}
+.red{color:var(--brick)}
+.hint{font-size:12.5px;line-height:1.7;color:var(--muted)}
+
+/* ---------- top bar ---------- */
+.top{background:rgba(251,248,240,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top-in{max-width:1320px;margin:0 auto;padding:0 40px;height:70px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-align:left;flex:none}
+.seal{width:40px;height:40px;border-radius:4px;background:var(--forest);color:#f7f2e6;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:20px;line-height:1;box-shadow:inset 0 0 0 2px rgba(247,242,230,.22);flex:none}
+.brand b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:.1em;line-height:1.05;font-weight:700;color:var(--ink)}
+.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:4px;font-weight:600}
+.top nav{display:flex;gap:28px;align-items:stretch;height:70px;margin-left:6px}
+.top nav button{position:relative;display:flex;align-items:center;font-size:14px;letter-spacing:.04em;color:var(--muted);padding:0 2px;min-height:44px}
+.top nav button:hover{color:var(--ink)}
+.top nav button.on{color:var(--ink);font-weight:600}
+.top nav button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brick)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.mode{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:12px;color:var(--ink-2);border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:7px 13px;white-space:nowrap;line-height:1.2}
+.mode:hover{background:var(--surface-2)}
+.mode i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.mode.live{border-color:rgba(21,84,70,.4);background:var(--tint);color:var(--forest-deep)}
+.mode.live i{background:#2c8a65;box-shadow:0 0 0 3px rgba(44,138,101,.16)}
+.mode.warn{border-color:rgba(143,93,18,.4);background:var(--amber-soft);color:#6b450d}
+.mode.warn i{background:var(--amber)}
+.mode.off{background:var(--surface-2);color:var(--ink-2)}
+.iconbtn{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:var(--muted);flex:none}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px 64px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding:34px 0 24px}
+.hero-main{min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:13px;font-size:12px;color:var(--muted);letter-spacing:.05em}
+.crumb .tag{background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:3px;font-family:var(--latin);font-size:11px;letter-spacing:.1em;white-space:nowrap;font-weight:400}
+.crumb .tag.brick{background:var(--brick);color:#fff7ef}
+.crumb .sep{color:var(--faint)}
+.hero h1{font-family:var(--serif);font-size:43px;line-height:1.16;letter-spacing:.01em;margin:0;font-weight:700;max-width:17em}
+.hero p{margin:11px 0 0;color:var(--ink-2);font-size:15px;line-height:1.7;max-width:40em}
+.hero-side{flex:none;text-align:right}
+.steps{display:flex;align-items:center;gap:9px;justify-content:flex-end;font-size:12px;color:var(--faint);letter-spacing:.04em;flex-wrap:wrap}
+.steps b{font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.steps b i{font-style:normal;font-family:var(--latin);font-size:11px;width:22px;height:22px;border:1px solid var(--line-strong);border-radius:50%;display:grid;place-items:center;flex:none}
+.steps b.on{color:var(--ink);font-weight:600}
+.steps b.on i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.steps em{width:20px;height:1px;background:var(--line-strong);flex:none}
+.goal-chip{display:inline-flex;align-items:baseline;gap:10px;margin-top:14px;padding:9px 14px;border:1px solid var(--forest);background:var(--tint);border-radius:3px;color:var(--forest-deep)}
+.goal-chip small{font-size:11px;letter-spacing:.1em}
+.goal-chip strong{font-family:var(--latin);font-size:24px;font-weight:400;white-space:nowrap}
+.hero-links{display:flex;gap:14px;justify-content:flex-end;align-items:center;margin-top:10px;flex-wrap:wrap}
+.textlink{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--forest);border-bottom:1px solid rgba(21,84,70,.35);padding:4px 0;letter-spacing:.03em;line-height:1.4}
+.textlink:hover{border-bottom-color:var(--forest)}
+.textlink.dark{color:var(--ink-2);border-bottom-color:var(--line-strong)}
+.page-hero{padding-bottom:20px}
+.review-hero{padding-bottom:18px}
+
+/* ---------- desk ---------- */
+.desk-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);gap:26px;align-items:start}
+.main-col{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+
+/* letter */
+.letter{position:relative;overflow:hidden}
+.letter:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--forest)}
+.letter-head{display:flex;align-items:center;gap:13px;padding:20px 26px 16px 30px;border-bottom:1px solid var(--line-soft)}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;background:#e3c3a0;color:#4a2f1a;display:grid;place-items:center;font-family:var(--latin);font-size:19px;border:1px solid #c79d76;line-height:1}
+.who{min-width:0}
+.who b{display:block;font-family:var(--latin);font-size:17px;letter-spacing:.01em;font-weight:400;line-height:1.25}
+.who span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.stamp{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.65;flex:none}
+.stamp b{display:inline-block;font-size:11px;border:1px solid var(--line-strong);padding:2px 7px;border-radius:2px;letter-spacing:.06em;color:var(--ink-2);font-weight:500}
+.letter-body{padding:22px 28px 8px 30px}
+.en-text{font-family:var(--latin);font-size:22px;line-height:1.7;color:#20261f;margin:0;letter-spacing:.002em}
+.en-text mark{background:linear-gradient(transparent 60%,rgba(168,58,44,.15) 60% 94%,transparent 94%);color:inherit;padding:0 2px;border-bottom:1.5px solid var(--brick)}
+.en-text sup{font-family:var(--sans);font-size:10px;font-weight:700;color:var(--paper);background:var(--brick);width:16px;height:16px;line-height:16px;border-radius:50%;display:inline-grid;place-items:center;margin-left:3px;vertical-align:top;position:relative;top:3px;letter-spacing:0}
+.zh-text{margin:18px 0 0;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;line-height:1.85;color:var(--muted)}
+.zh-text b{color:var(--ink-2);font-weight:600}
+.letter-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:4px 28px 16px 30px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* conversation turns */
+.talk{margin-top:20px}
+.talk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.talk-head>span:last-child{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.turns{margin-top:10px;display:flex;flex-direction:column;gap:14px}
+.turn{display:flex;flex-direction:column;gap:9px}
+.turn-out{align-self:flex-end;max-width:88%;min-width:0}
+.turn-in{max-width:94%;min-width:0}
+.turn-label{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.03em}
+.turn-out .turn-label{justify-content:flex-end}
+.turn-label>span:first-child{font-weight:600;color:var(--ink-2)}
+.terms-inline{font-size:11.5px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line-soft);border-radius:2px;padding:2px 7px;line-height:1.5}
+.turn-label .textlink{font-size:11.5px}
+.out-bubble{background:var(--ink);color:#f7f2e6;padding:11px 15px;border-radius:10px 10px 2px 10px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.in-bubble{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--forest);padding:11px 15px;border-radius:2px 10px 10px 10px;box-shadow:0 12px 26px -22px rgba(40,32,18,.45);word-break:break-word}
+.in-bubble .en{font-family:var(--latin);font-size:14.5px;line-height:1.65;color:var(--ink)}
+.in-bubble .zh{font-size:13px;line-height:1.7;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line-soft)}
+.src-tag{font-size:10px;padding:1px 6px;border:1px solid var(--line-strong);border-radius:2px;color:var(--muted);background:var(--surface);line-height:1.5;letter-spacing:.02em}
+.src-tag.ai{color:var(--forest-deep);border-color:rgba(21,84,70,.35);background:var(--tint)}
+.src-tag.ok{color:var(--forest-deep);border-color:var(--forest);background:var(--tint);font-weight:600}
+
+/* reply composer & parse cards */
+.reply{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+.reply .rhead{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:13px 20px 9px;font-size:12px;color:var(--muted)}
+.rhead-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.draftbox{margin:0 16px;border:1px solid var(--line-strong);background:#fffdf8;border-radius:3px;padding:10px 12px;display:flex;align-items:flex-end;gap:10px}
+.draftbox:focus-within{border-color:var(--forest);box-shadow:0 0 0 3px rgba(21,84,70,.12)}
+#draft{flex:1;min-width:0;border:0;background:transparent;resize:vertical;min-height:54px;font:16px/1.65 var(--sans);color:var(--ink);padding:4px 2px;outline:none}
+#draft::placeholder{color:var(--faint)}
+.send{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--forest);color:#f7f2e6;padding:11px 18px;border-radius:3px;font-size:14px;letter-spacing:.06em;font-weight:600;white-space:nowrap;min-height:44px;flex:none}
+.send:hover{background:var(--forest-deep)}
+.reply-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 18px 13px}
+.reply-help{display:flex;gap:6px;flex-wrap:wrap}
+.tip{font-size:11px;color:var(--faint);letter-spacing:.02em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface);color:var(--ink);font-size:13px;letter-spacing:.04em;line-height:1.3;text-align:center;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.solid{background:var(--forest);border-color:var(--forest);color:#f7f2e6;font-weight:600}
+.btn.solid:hover{background:var(--forest-deep);border-color:var(--forest-deep)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+.btn.danger{border-color:rgba(168,58,44,.5);color:var(--brick);background:var(--surface)}
+.btn.danger:hover{background:var(--brick-soft)}
+
+.pending{border-color:rgba(21,84,70,.45);box-shadow:0 0 0 3px rgba(21,84,70,.07),var(--shadow)}
+.pending.block.scope{border-color:rgba(168,58,44,.45);box-shadow:0 0 0 3px rgba(168,58,44,.07),var(--shadow)}
+.pending.block.clarify{border-color:rgba(143,93,18,.45);box-shadow:0 0 0 3px rgba(143,93,18,.08),var(--shadow)}
+.parse{margin:0 16px 15px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:3px;padding:15px 16px 14px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px;flex-wrap:wrap}
+.phead b{font-size:13px;letter-spacing:.03em;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:7px;line-height:1.45}
+.phead b svg{color:var(--forest)}
+.phead small{font-size:11.5px;color:var(--muted)}
+.block.scope .phead b svg,.block.scope .phead b{color:var(--brick)}
+.block.clarify .phead b{color:#6b450d}
+.quoted{margin:0 0 12px;padding:9px 13px;background:var(--surface);border-left:3px solid var(--brick);border-radius:0 3px 3px 0;font-size:14px;line-height:1.7;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.clauses{display:grid;grid-template-columns:1.05fr 1fr 1.25fr;gap:9px}
+.clause{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:9px 11px;min-width:0}
+.clause small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px}
+.clause b{font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:6px;line-height:1.35;flex-wrap:wrap}
+.clause b .amount{font-size:19px;font-weight:400}
+.clause b em{font-style:normal;font-family:var(--latin);font-size:12px;color:var(--muted);font-weight:400}
+.project{margin-top:11px;display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap;padding:9px 11px;border-radius:2px;border:1px solid;font-size:12.5px}
+.project span{flex:1;min-width:120px;letter-spacing:.02em}
+.project b{font-family:var(--latin);font-size:22px;font-weight:400;line-height:1.1}
+.project em{font-style:normal;font-size:11.5px;opacity:.95}
+.project.good{background:var(--tint);border-color:rgba(21,84,70,.25);color:var(--forest-deep)}
+.project.bad{background:var(--brick-soft);border-color:rgba(168,58,44,.25);color:var(--bone,#3a201b)}
+.project .warn{color:var(--amber)}
+.parse-warn{margin:11px 0 0;display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.65;color:#6b450d;background:var(--amber-soft);border:1px solid rgba(143,93,18,.25);padding:9px 11px;border-radius:2px}
+.parse-warn svg{flex:none;margin-top:2px}
+.parse-note{margin:10px 0 0;font-size:12px;line-height:1.65;color:var(--muted)}
+.parse-note b{color:var(--ink-2);font-weight:600}
+.parse-acts{margin-top:13px;display:flex;gap:8px;flex-wrap:wrap}
+.approve{margin-top:18px;display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--tint);border:1px solid rgba(21,84,70,.35);border-left:4px solid var(--forest);border-radius:4px}
+.approve>svg{color:var(--forest)}
+.approve>div{flex:1;min-width:0}
+.approve b{display:block;font-size:14px;color:var(--forest-deep)}
+.approve span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.6;margin-top:1px;word-break:break-word}
+.desk-foot{margin-top:16px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.desk-foot svg{color:var(--amber);margin-top:2px}
+.desk-foot b{color:var(--ink-2);font-weight:600}
+
+/* ledger */
+.ledger{position:sticky;top:88px}
+.lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:19px 22px 14px;border-bottom:2px solid var(--ink)}
+.lhead h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.06em;font-weight:700}
+.lhead .sub{font-size:11.5px;color:var(--muted);letter-spacing:.03em;margin-top:5px;line-height:1.5}
+.usd{font-family:var(--latin);font-size:11px;letter-spacing:.14em;color:var(--muted);border:1px solid var(--line-strong);padding:3px 8px;border-radius:2px;flex:none}
+.lrows{padding:6px 22px 0}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.lrow span{color:var(--ink-2);min-width:0}
+.lrow span em{font-style:normal;font-family:var(--latin);font-size:12px;color:var(--muted);margin-left:5px}
+.lrow strong{font-family:var(--latin);font-weight:400;font-size:18px;white-space:nowrap}
+.lrow.sub{padding-left:13px;position:relative;font-size:13px;color:var(--muted)}
+.lrow.sub:before{content:"";position:absolute;left:2px;top:18px;width:6px;height:1px;background:var(--line-strong)}
+.lrow.sub strong{font-size:16px;color:var(--ink-2)}
+.lrow.total{border-bottom:0;border-top:2px solid var(--ink);margin-top:5px;padding:14px 0 8px;align-items:flex-end}
+.lrow.total span{font-size:12.5px;letter-spacing:.05em;color:var(--muted)}
+.lrow.total strong{font-size:38px;line-height:1;letter-spacing:-.02em}
+.lgoal{margin:7px 22px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--tint);border:1px solid rgba(21,84,70,.28);color:var(--forest-deep);border-radius:2px;padding:9px 11px;font-size:12.5px}
+.lgoal b{font-weight:600;letter-spacing:.02em}
+.lgoal .hit{font-size:10.5px;border:1px solid currentColor;padding:2px 6px;border-radius:2px;letter-spacing:.04em;white-space:nowrap;line-height:1.4}
+.lgoal.miss{background:var(--amber-soft);border-color:rgba(143,93,18,.3);color:#6b450d}
+.lfoot{padding:12px 22px 17px;display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--muted);line-height:1.65}
+.lfoot b{color:var(--ink-2);font-weight:500}
+.lfoot .tr{text-align:right;flex:none}
+
+/* ---------- review ---------- */
+.diffstamp{flex:none;text-align:center;border:1.5px solid var(--forest);color:var(--forest-deep);padding:11px 20px 9px;border-radius:3px;background:var(--tint);position:relative;transform:rotate(-1.2deg);min-width:148px}
+.diffstamp:before{content:"";position:absolute;inset:4px;border:1px solid rgba(21,84,70,.32);border-radius:2px;pointer-events:none}
+.diffstamp small{display:block;font-size:10.5px;letter-spacing:.14em;margin-bottom:2px}
+.diffstamp b{font-family:var(--latin);font-size:29px;font-weight:400;letter-spacing:-.01em;line-height:1.15}
+.diffstamp.neg{border-color:var(--brick);color:var(--brick);background:var(--brick-soft)}
+.diffstamp.neg:before{border-color:rgba(168,58,44,.3)}
+.review-tools{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;margin-bottom:14px;flex-wrap:wrap}
+.review-tools .right{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.compare-label{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.compare-label select{min-height:40px;border:1px solid var(--line-strong);background:var(--surface);border-radius:3px;padding:7px 9px;font:13px var(--sans);color:var(--ink);max-width:100%}
+.rounds{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.round{background:var(--surface);border:1px solid var(--line);border-radius:4px;position:relative;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.round.r1{border-top:3px solid var(--brick)}
+.round.r2{border-top:3px solid var(--forest)}
+.round.r2.r2-bad{border-top-color:var(--amber)}
+.round .rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 22px 13px;border-bottom:1px solid var(--line-soft)}
+.round .rhead>div:first-child{min-width:0}
+.round .rhead .no{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:600}
+.round .rhead h2{margin:4px 0 0;font-family:var(--serif);font-size:25px;letter-spacing:.03em;font-weight:700;line-height:1.22}
+.round .rhead .when{font-size:11.5px;color:var(--muted);margin-top:5px;letter-spacing:.02em;line-height:1.5}
+.rresult{text-align:right;flex:none}
+.rresult small{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.rresult b{display:block;font-family:var(--latin);font-size:38px;line-height:1;font-weight:400;letter-spacing:-.02em}
+.rresult .badge{display:inline-block;margin-top:6px;font-size:10.5px;letter-spacing:.03em;padding:3px 7px;border-radius:2px;border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface-2);line-height:1.4;white-space:nowrap}
+.rresult b.neg ~ .badge{color:var(--brick);background:var(--brick-soft);border-color:rgba(168,58,44,.3)}
+.rresult b.pos ~ .badge{color:var(--forest-deep);background:var(--tint);border-color:rgba(21,84,70,.3)}
+.rresult b.warn ~ .badge{color:#6b450d;background:var(--amber-soft);border-color:rgba(143,93,18,.3)}
+.quotes{padding:15px 22px 3px}
+.quotes .q{margin:0 0 12px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.qhead>span{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.qhead .textlink{font-size:11.5px}
+.quotes .q p{margin:0;background:var(--surface-2);border-left:2px solid var(--line-strong);padding:10px 13px;border-radius:0 3px 3px 0;font-size:14.5px;line-height:1.75;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.quotes .q.incoming p{background:transparent;border-left:2px dotted var(--line-strong);padding:2px 0 2px 13px;color:var(--ink-2);font-family:var(--latin);font-size:13.5px}
+.quotes .q p.q-zh{background:transparent;border:0;padding:5px 0 0 13px;font-family:var(--sans);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.round .terms{display:grid;grid-template-columns:1fr 1fr 1.2fr;margin:2px 22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.terms .term{padding:10px 10px 10px 0;border-right:1px solid var(--line-soft);min-width:0}
+.terms .term:nth-child(2),.terms .term:nth-child(3){padding-left:11px}
+.terms .term:last-child{border-right:0}
+.term small{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:3px}
+.term b{font-size:14.5px;font-weight:600;line-height:1.35;display:block;overflow-wrap:anywhere}
+.term b .amount{font-size:18px;font-weight:400}
+.term.changed{background:linear-gradient(transparent 62%,rgba(21,84,70,.09) 62%)}
+.term.changed b{color:var(--forest-deep)}
+.term.changed small:after{content:" · 已重谈";color:var(--forest);letter-spacing:.02em}
+.ledger2{margin:14px 22px 0;border-top:2px solid var(--ink)}
+.lr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.lr span{color:var(--ink-2);min-width:0}
+.lr span em{font-style:normal;font-family:var(--latin);font-size:12px;color:var(--muted);margin-left:5px}
+.lr strong{font-family:var(--latin);font-size:17px;font-weight:400;white-space:nowrap}
+.lr.sum{border-bottom:0;padding:12px 0 4px}
+.lr.sum span{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.lr.sum strong{font-size:23px}
+.rfoot{margin-top:auto;padding:11px 22px 14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);line-height:1.65;background:var(--surface-2)}
+.rfoot b{color:var(--ink-2);font-weight:600}
+
+/* diff band */
+.diff{margin-top:22px;background:var(--ink);color:#f3eee2;border-radius:4px;padding:23px 26px;display:grid;grid-template-columns:1.05fr 1.4fr;gap:18px 26px;align-items:center;position:relative;overflow:hidden}
+.diff:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 119px,rgba(243,238,226,.045) 119px 120px);pointer-events:none}
+.diff .kicker{color:#c2bbaa;font-size:11px;letter-spacing:.18em}
+.diff h2{font-family:var(--serif);font-size:26px;line-height:1.38;margin:7px 0 0;font-weight:700;letter-spacing:.02em;position:relative}
+.diff-lead{position:relative;min-width:0}
+.diff .formula{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;min-width:0}
+.diff .part{text-align:center;flex:1;min-width:0}
+.diff .part small{display:block;font-size:11px;color:#c2bbaa;letter-spacing:.03em;margin-bottom:5px;line-height:1.45}
+.diff .part b{display:block;font-family:var(--latin);font-size:28px;font-weight:400;line-height:1.1;color:#fff7ea;white-space:nowrap}
+.diff .part b.down{color:#f4a892}
+.diff .part.total b{color:#8fd0b3}
+.diff .part.total b.down{color:#f4a892}
+.diff .op{font-family:var(--latin);font-size:22px;color:#c2bbaa;padding-top:16px;flex:none}
+.diff .under{grid-column:1 / -1;border-top:1px solid rgba(243,238,226,.16);padding-top:12px;font-size:12.5px;line-height:1.8;color:#d9d3c5;display:flex;justify-content:space-between;gap:8px 22px;flex-wrap:wrap;position:relative}
+.diff .under b{color:#fff7ea;font-weight:600}
+.diff .under .sr-note{color:#f0c36b}
+
+/* after */
+.after{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:20px;align-items:stretch}
+.note-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 22px 16px;box-shadow:var(--shadow)}
+.note-card label{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:7px}
+#note{width:100%;min-height:108px;border:0;border-bottom:1px solid var(--line);background:transparent;resize:vertical;font:18px/1.8 var(--serif);color:var(--ink);padding:4px 2px;display:block}
+#note:focus{outline:none;border-bottom-color:var(--forest);box-shadow:0 1px 0 var(--forest)}
+#note::placeholder{color:var(--faint)}
+.note-card small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.next{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.next .kicker{color:var(--brick)}
+.next h3{font-family:var(--serif);font-size:22px;margin:6px 0 5px;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.next p{margin:0;font-size:13px;line-height:1.75;color:var(--muted)}
+.next .btns{display:flex;gap:8px;flex-wrap:wrap}
+.fultalk,.fulltalk{margin-top:20px;padding:0}
+.fulltalk summary{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
+.fulltalk[open] summary{border-bottom:1px solid var(--line-soft)}
+.fulltalk>.turns{padding:0 18px 16px;margin-top:10px}
+.fulltalk>.hint{padding:0 18px 14px;margin:8px 0 0}
+
+/* ---------- records ---------- */
+.list-tools{display:flex;justify-content:space-between;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:13px;font-size:12.5px;color:var(--muted)}
+.list-tools>div{display:flex;gap:8px;flex-wrap:wrap}
+.rec-list{display:flex;flex-direction:column;gap:11px}
+.rec-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 20px;align-items:center;padding:15px 20px}
+.rec-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:5px}
+.tag{display:inline-block;padding:3px 8px;border-radius:3px;font-family:var(--latin);font-size:11px;letter-spacing:.08em;background:var(--ink);color:var(--paper);white-space:nowrap;line-height:1.4}
+.tag.brick{background:var(--brick);color:#fff7ef}
+.tag.dark{background:var(--ink);color:var(--paper)}
+.pill{font-size:10.5px;padding:2px 7px;border:1px solid var(--line-strong);border-radius:999px;color:var(--ink-2);line-height:1.4;white-space:nowrap}
+.pill.warn{border-color:rgba(143,93,18,.45);background:var(--amber-soft);color:#6b450d}
+.rec-main{min-width:0}
+.rec-main h3{margin:0 0 3px;font-size:13.5px;color:var(--ink-2);font-weight:500;line-height:1.5}
+.rec-main p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}
+.rec-result{text-align:right;flex:none}
+.rec-result small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.rec-result b{display:block;font-family:var(--latin);font-size:25px;font-weight:400;line-height:1.2}
+.rec-result span{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.rec-acts{flex:none}
+.empty{text-align:center;padding:42px 24px;margin-top:8px}
+.seal.big{width:54px;height:54px;font-size:25px;margin:0 auto 12px}
+.empty h2{font-family:var(--serif);font-size:24px;margin:8px 0 6px}
+.empty p{font-size:13.5px;line-height:1.7;color:var(--muted);max-width:28em;margin:0 auto 16px}
+.privacy{margin:16px 0 0}
+
+/* ---------- classroom ---------- */
+.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px}
+.panel{padding:19px 22px}
+.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600;margin-bottom:4px}
+.panel h2{font-family:var(--serif);font-size:22px;margin:5px 0 8px;line-height:1.3}
+.panel p{font-size:13.5px;line-height:1.75;color:var(--ink-2);margin:0 0 11px}
+.meta-list{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);margin-bottom:13px;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.muted-note{display:block;font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}
+.paneltitle{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;margin-bottom:12px;flex-wrap:wrap}
+.paneltitle h3{font-family:var(--serif);font-size:21px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stats>div{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:3px;padding:9px 11px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.stats b{display:block;font-family:var(--latin);font-size:23px;font-weight:400;color:var(--ink);margin-top:2px;line-height:1.2}
+.ans-list{display:flex;flex-direction:column;gap:7px}
+.ans-card{display:flex;align-items:center;gap:10px 12px;padding:9px 11px;border:1px solid var(--line-soft);border-radius:3px;background:var(--surface-2);flex-wrap:wrap}
+.ans-card>div:first-child{flex:1;min-width:140px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.ans-card b{font-size:13.5px}
+.ans-card span{font-size:11.5px;color:var(--muted)}
+.ans-card>strong{font-family:var(--latin);font-size:17px;font-weight:400;flex:none}
+.roster-empty{padding:15px;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:3px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.roster-empty p{margin:0;font-size:12.5px}
+.class-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* ---------- modal ---------- */
+dialog#modal{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--surface);color:var(--ink);width:min(580px,calc(100vw - 28px));max-width:none;max-height:min(88vh,900px);max-height:min(88dvh,900px);margin:auto;box-shadow:0 34px 90px -24px rgba(27,37,33,.55);overflow:hidden}
+dialog#modal[open]{display:flex;flex-direction:column}
+dialog#modal.wide{width:min(780px,calc(100vw - 24px))}
+dialog#modal::backdrop{background:rgba(27,37,33,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 12px 22px;border-bottom:1px solid var(--line-soft);flex:none}
+.modal-head h2{margin:0;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.3;outline:none;min-width:0}
+.dialogbody{padding:16px 22px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+dialog#modal>footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:11px 22px 14px;border-top:1px solid var(--line-soft);flex:none;background:var(--surface)}
+.dialogbody p{font-size:13.5px;line-height:1.75;color:var(--ink-2);margin:0 0 10px}
+.dialogbody p.hint,.dialogbody .hint{font-size:12.5px;color:var(--muted)}
+.dialogbody h3{font-family:var(--serif);font-size:18px;margin:12px 0 6px}
+.dialogbody h4{font-size:14px;margin:15px 0 8px;color:var(--ink);letter-spacing:.02em}
+.dialogbody blockquote{margin:10px 0 13px;padding:9px 13px;background:var(--surface-2);border-left:3px solid var(--brick);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.dialogbody code{background:var(--surface-2);border:1px solid var(--line-soft);padding:1px 5px;border-radius:2px;font-size:12px;font-family:"SFMono-Regular",Menlo,Consolas,monospace}
+.dialogbody>label,.dialogbody .guide label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:10px}
+input[type=password],input[type=text],input[type=number],#studentcode,#secret{width:100%;min-height:44px;border:1px solid var(--line-strong);background:#fffdf8;border-radius:3px;padding:9px 11px;font:16px var(--sans);color:var(--ink);margin-top:5px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--forest);outline-offset:1px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.formgrid.two{grid-template-columns:1fr 1fr}
+.formgrid label{margin-bottom:0!important}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%}
+.formgrid select{min-height:44px;border:1px solid var(--line-strong);background:#fffdf8;border-radius:3px;padding:8px 10px;font:15px var(--sans);color:var(--ink);margin-top:5px;display:block}
+.formgrid textarea{min-height:96px;border:1px solid var(--line-strong);background:#fffdf8;border-radius:3px;padding:9px 11px;font:15px/1.65 var(--sans);color:var(--ink);resize:vertical;margin-top:5px}
+.insight{background:var(--tint);border:1px solid rgba(21,84,70,.28);color:var(--forest-deep);padding:10px 12px;border-radius:3px;margin-bottom:12px;font-size:13px;line-height:1.7}
+.insight.warn{background:var(--amber-soft);border-color:rgba(143,93,18,.3);color:#6b450d}
+.form-error{color:var(--brick);font-size:12.5px;line-height:1.6;margin:10px 0 0}
+.case-brief{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:3px;padding:11px 13px;margin-bottom:13px}
+.case-brief p{margin:0 0 8px;font-size:13px}
+.case-brief blockquote{margin:0;background:transparent;padding:0 0 0 10px;font-size:13px;color:var(--muted)}
+.calc-preview{margin-top:11px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:3px;display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);line-height:1.6;min-height:46px}
+.calc-preview b{font-family:var(--latin);font-size:20px;font-weight:400}
+.calc-preview em{font-style:normal;font-size:11.5px}
+.confirm-box{border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.confirm-row{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line-soft);font-size:13px;background:var(--surface-2)}
+.confirm-row span{color:var(--muted);flex:none}
+.confirm-row b{color:var(--ink);font-weight:600;text-align:right}
+.confirm-row.total{border-bottom:0;background:var(--tint)}
+.confirm-row.total b{font-family:var(--latin);font-size:19px;font-weight:400;color:var(--forest-deep)}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.case{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line-strong);background:var(--surface);border-radius:3px;padding:13px 14px;min-height:44px}
+.case:hover{border-color:var(--forest);background:var(--surface-2)}
+.case.current{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest);background:var(--tint)}
+.case-no{font-family:var(--latin);font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.case strong{font-size:15px}
+.case p{font-size:12px;margin:0;color:var(--muted);line-height:1.6}
+.case small{font-size:11.5px;color:var(--forest);font-weight:600}
+.hintbox{border:1px solid var(--line-soft);border-radius:3px;margin-bottom:10px;background:var(--surface-2)}
+.hintbox summary{padding:10px 12px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;min-height:44px;display:flex;align-items:center;line-height:1.45}
+.hintbox ul{margin:0;padding:0 14px 8px 30px}
+.hintbox li{font-size:13px;line-height:1.75;color:var(--ink-2);margin-bottom:6px}
+.hintbox p{padding:0 12px}
+.hint-acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
+.guide h3{font-family:var(--serif);font-size:17px;margin:14px 0 4px}
+.guide h3:first-child{margin-top:0}
+.guide p{font-size:13px;line-height:1.75;color:var(--ink-2);margin:0 0 8px}
+
+/* quiz result */
+.result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border-radius:4px;margin-bottom:13px;border:1px solid var(--line-strong);background:var(--surface-2)}
+.result.good{background:var(--tint);border-color:var(--forest)}
+.result.mid{background:var(--amber-soft);border-color:rgba(143,93,18,.5)}
+.result.bad{background:var(--brick-soft);border-color:var(--brick)}
+.result small{font-size:11px;letter-spacing:.08em;color:var(--ink-2)}
+.result b{display:block;font-family:var(--latin);font-size:33px;font-weight:400;line-height:1.1}
+.result-meta{text-align:right;font-size:11.5px;line-height:1.7;color:var(--ink-2);flex:none}
+.answer-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.ansrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:3px;background:var(--surface-2);font-size:12.5px;min-width:0}
+.ansrow>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ink-2)}
+.ansrow em{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:2px;background:var(--surface);border:1px solid var(--line-soft);color:var(--muted);white-space:nowrap}
+.ansrow strong{font-family:var(--latin);font-size:15px;font-weight:400;white-space:nowrap}
+.ansrow small{font-size:11.5px;color:var(--muted);line-height:1.5;text-align:right}
+.ansrow.bad{background:#fbf2ef;border-color:rgba(168,58,44,.22)}
+.ansrow.bad small{color:var(--brick)}
+.ansrow.ok small{color:var(--forest-deep)}
+.terms.readonly{margin:0 0 11px}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:3px;font-size:12.5px;line-height:1.75;border:1px solid var(--line-soft);background:var(--surface-2);color:var(--ink-2);overflow-wrap:anywhere}
+.feedback b{color:var(--ink);font-weight:600}
+.feedback.good{background:var(--tint);border-color:rgba(21,84,70,.28)}
+.feedback.warn{background:var(--amber-soft);border-color:rgba(143,93,18,.3);color:#5c3d10}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#f7f2e6;padding:11px 16px;border-radius:4px;font-size:13px;line-height:1.55;max-width:min(580px,calc(100vw - 28px));box-shadow:0 18px 40px -12px rgba(27,37,33,.5);z-index:100;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .top-in{padding:0 24px;gap:22px}
+  .wrap{padding:0 24px 52px}
+  .desk-grid{grid-template-columns:1fr}
+  .ledger{position:static}
+  .hero h1{font-size:36px}
+  body{background:var(--paper);background-attachment:scroll}
+  .top nav{gap:20px}
+}
+@media (max-width:900px){
+  .rounds{grid-template-columns:1fr}
+  .after{grid-template-columns:1fr}
+  .diff{grid-template-columns:1fr;gap:16px}
+  .lesson-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .top-in{padding:6px 14px 0;height:auto;flex-wrap:wrap;gap:0 10px;min-height:56px}
+  .brand{gap:9px;min-height:44px}
+  .brand b{font-size:18px;letter-spacing:.08em}
+  .brand small{display:none}
+  .seal{width:34px;height:34px;font-size:18px}
+  .top-right{gap:4px}
+  .mode{min-height:44px;font-size:11.5px;padding:6px 10px;gap:6px}
+  .iconbtn{width:44px;height:44px}
+  .top nav{order:3;flex:0 0 100%;height:44px;margin-left:0;gap:0;align-items:stretch}
+  .top nav button{flex:1;justify-content:center;font-size:13.5px;min-height:44px;padding:0 4px}
+  .top nav button.on:after{bottom:0}
+  .wrap{padding:0 14px 44px}
+  .hero{display:block;padding:18px 0 15px}
+  .hero h1{font-size:29px;line-height:1.22}
+  .hero p{font-size:14px;margin-top:9px}
+  .crumb{margin-bottom:10px;font-size:11.5px}
+  .hero-side{text-align:left;margin-top:12px}
+  .steps{justify-content:flex-start}
+  .goal-chip{margin-top:10px;padding:7px 11px}
+  .goal-chip strong{font-size:21px}
+  .hero-links{justify-content:flex-start;margin-top:8px}
+  .textlink{min-height:44px;padding:10px 0}
+  .desk-grid{gap:18px}
+  .letter-head{padding:15px 14px 13px 19px;gap:11px}
+  .avatar{width:40px;height:40px;font-size:17px}
+  .stamp{display:none}
+  .who b{font-size:16px}
+  .letter-body{padding:16px 15px 6px 19px}
+  .en-text{font-size:19px;line-height:1.66}
+  .zh-text{font-size:13.5px;margin-top:14px;padding-top:12px}
+  .letter-foot{padding:4px 14px 14px 19px;font-size:11.5px}
+  .talk{margin-top:18px}
+  .turn-out{max-width:92%}
+  .turn-in{max-width:97%}
+  .out-bubble{font-size:14px;padding:10px 13px}
+  .in-bubble{padding:10px 13px}
+  .reply .rhead{padding:12px 14px 8px}
+  .draftbox{margin:0 10px;padding:9px 10px;flex-wrap:wrap}
+  #draft{flex:1 1 100%;min-height:64px;font-size:16px}
+  .send{width:100%}
+  .reply-foot{padding:8px 12px 12px}
+  .reply-help{width:100%}
+  .reply-help .btn{flex:1;min-height:44px}
+  .tip{display:none}
+  .parse{margin:0 10px 12px;padding:12px 12px 13px}
+  .clauses{grid-template-columns:1fr;gap:7px}
+  .clause{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px}
+  .clause small{margin:0;flex:none}
+  .clause b{justify-content:flex-end;text-align:right}
+  .parse-acts .btn{flex:1 1 40%;min-height:44px}
+  .approve{flex-wrap:wrap;padding:12px}
+  .approve .btn{width:100%;min-height:44px}
+  .ledger .lhead{padding:16px 16px 12px}
+  .lrows{padding:4px 16px 0}
+  .lrow.total strong{font-size:34px}
+  .lgoal{margin:7px 16px 0}
+  .lfoot{padding:11px 16px 15px;flex-wrap:wrap}
+  .lfoot .tr{text-align:left;flex:none}
+  .btn{min-height:44px}
+  .review-tools{align-items:stretch}
+  .review-tools .right{width:100%}
+  .compare-label{flex:1;min-width:0}
+  .compare-label select{flex:1;min-width:0;min-height:44px}
+  .round .rhead{padding:14px 15px 11px;gap:10px}
+  .round .rhead h2{font-size:20px}
+  .rresult b{font-size:29px}
+  .rresult .badge{font-size:9.5px;padding:2px 5px;white-space:normal}
+  .quotes{padding:12px 15px 2px}
+  .quotes .q p{font-size:14px}
+  .round .terms{grid-template-columns:1fr 1fr;margin:2px 15px 0}
+  .terms .term,.terms .term:nth-child(2),.terms .term:nth-child(3){padding:9px 8px 9px 0;border-right:0;border-bottom:1px solid var(--line-soft);border-left:0}
+  .terms .term:nth-child(even){padding-left:8px;border-left:1px solid var(--line-soft)}
+  .terms .term:last-child{grid-column:1 / -1;border-bottom:0;padding-left:0;border-left:0}
+  .terms .term:nth-child(3){padding-left:0;border-left:0}
+  .ledger2{margin:12px 15px 0}
+  .rfoot{padding:11px 15px 13px}
+  .diff{margin-top:16px;padding:17px 15px}
+  .diff h2{font-size:21px}
+  .diff .formula{gap:4px}
+  .diff .part small{font-size:10px;letter-spacing:0}
+  .diff .part b{font-size:20px}
+  .diff .op{font-size:17px;padding-top:14px}
+  .diff .under{font-size:12px}
+  .after{gap:14px;margin-top:15px}
+  .note-card,.next{padding:15px}
+  #note{font-size:17px;min-height:96px}
+  .fulltalk{margin-top:15px}
+  .list-tools{align-items:stretch}
+  .list-tools>div{width:100%}
+  .list-tools .btn{flex:1}
+  .rec-card{grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:10px 12px}
+  .rec-result b{font-size:23px}
+  .rec-acts{grid-column:1 / -1}
+  .rec-acts .btn{width:100%}
+  .panel{padding:16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .class-foot .btn{flex:1}
+  dialog#modal{width:calc(100vw - 14px);max-height:92dvh;border-radius:5px}
+  dialog#modal.wide{width:calc(100vw - 10px)}
+  .modal-head{padding:11px 8px 9px 16px}
+  .modal-head h2{font-size:19px}
+  .dialogbody{padding:13px 15px 15px}
+  dialog#modal>footer{padding:10px 15px 12px}
+  dialog#modal>footer .btn{flex:1 1 40%}
+  .formgrid,.formgrid.two{grid-template-columns:1fr}
+  .cases{grid-template-columns:1fr}
+  .result{flex-wrap:wrap;gap:8px}
+  .result-meta{text-align:left}
+  .ansrow{flex-wrap:wrap;gap:4px 10px}
+  .ansrow>span{flex:1 1 100%}
+  .ansrow small{text-align:left}
+}
+@media (max-width:360px){
+  .wrap{padding:0 11px 40px}
+  .hero h1{font-size:26px}
+  .mode{font-size:11px;padding:6px 8px}
+  .brand b{font-size:17px}
+  .diff .part b{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+.cloudnote{display:grid;gap:6px;padding:16px 18px;background:#e4eee7;color:#154f42;border-radius:8px}
+.cloudnote span,#status{font-size:14px;line-height:1.6}
+#status{color:#964328;overflow-wrap:anywhere}
+#reply,.turn-in{scroll-margin-top:108px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<dialog id="modal" aria-labelledby="mtitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="max-width:40em;margin:40px auto;padding:0 20px;font:16px/1.8 sans-serif">「重谈一单」需要启用 JavaScript 才能运行。请在浏览器设置中允许本页面的脚本，或换用较新的 Chrome、Edge、Safari 或 Firefox。</p></noscript>
+<script>(()=>{'use strict';
 const LOCAL_LIMITS={"cup":{"pickup":80000,"budget":1090000},"bag":{"pickup":0,"budget":1380000}};
 const CLOUD_ORIGIN="";
 // All amounts are integer US cents. Buyer-only values stay in the server process in connected mode.
@@ -75,19 +617,27 @@ const CASES = {
    add:"定制礼盒", basic:"普通包装",feeName:"整单运费",option:"运输方式",yes:"卖方包运",noFee:"买方自提",included:"含普通包装",orig:"普通包装，买方自提",
    en:"We can accept $10 per unit if you include custom gift boxes and cover shipping. If the launch goes well, we may order another 5,000 units next quarter.",
    zh:"我们可以接受每只 10 美元，前提是提供定制礼盒并承担运费。如果首发顺利，下季度我们可能再订 5,000 只。",
+   headline:"买家没压价，<br>为什么这单还会亏？",subline:"读懂条件，算清代价，再回到那句话重谈一次。",
+   letterHtml:'We can accept $10 per unit if you <mark>include custom gift boxes<sup>1</sup></mark> and <mark>cover shipping<sup>2</sup></mark>. If the launch goes well, we may order another 5,000 units next quarter.',
    ask:"请问你们有签约货代吗？如果自提，运费是多少？",accept:"可以，维持每只 10 美元，包含定制礼盒和运费。",alternative:"每只 10 美元含定制礼盒，由贵方安排货代并承担运费。",
    infoEN:"Yes, our freight partner can collect the goods for $800 in total. We do need the gift boxes. What unit price can you offer for pickup?",
    infoZH:"有的，我们的签约货代自提整单只收 800 美元。礼盒必须保留，自提的话你们能给什么单价？",
-   askLabel:"询问货代",alternativeLabel:"改为买方自提",basicInfo:"买家尚未承诺追加采购。本次只计算首单，忽略税费、汇率及固定成本。"},
+   askLabel:"询问货代",alternativeLabel:"改为买方自提",basicInfo:"买家尚未承诺追加采购。本次只计算首单，忽略税费、汇率及固定成本。",
+   hints1:["买家愿意维持 $10，但多了哪两项要求？把它们逐项换成钱，再和原方案比。","如果你不确定运费的真实成本，能不能先问买家一个问题，而不是立刻答应或拒绝？","注意：买家自提整单只要 $800，而你包运要付 $1,000。"],
+   hints2:[{key:"accept",label:"照单全收"},{key:"ask",label:"先问货代（保留礼盒，问清运费）"},{key:"alternative",label:"重谈：买方自提，$10 含礼盒"}]},
  bag:{id:"bag",no:"02",sku:"TR-002",title:"帆布袋加急订单",item:"棉质帆布袋",spec:"12 oz",unit:"个",qty:2000,
    destination:"伦敦",country:"英国",name:"Daniel Brooks",company:"Maple Retail",base:540,initial:640,extra:45,fee:130000,goal:80000,
    add:"加印标志",basic:"不加印",feeName:"整单加急费",option:"交付时间",yes:"7 天加急",noFee:"21 天常规",included:"含普通包装及常规交付",orig:"不加印，21 天常规交付",
    en:"Can you add our logo and deliver in seven days at the same price? We need the logo, but 21 days is fine if rush delivery costs extra. Our budget is $13,800.",
    zh:"能维持原价，加印标志并在 7 天内交货吗？标志必须保留，如果加急需加钱，我们也能接受原来的 21 天交期。总预算是 13,800 美元。",
+   headline:"交期一改，<br>这单还划算吗？",subline:"同样的报价，加急与常规只差一个条件。",
+   letterHtml:'Can you <mark>add our logo<sup>1</sup></mark> and <mark>deliver in seven days<sup>2</sup></mark> at the same price? We need the logo, but 21 days is fine if rush delivery costs extra. Our budget is $13,800.',
    ask:"请问交期可以放宽到 21 天吗？",accept:"接受每个 6.40 美元，含加印标志，7 天交货。",alternative:"每个 6.40 美元含加印标志，按原来的 21 天交付。",
    infoEN:"We can keep the 21-day lead time if the logo is included. Please confirm your unit price.",
    infoZH:"如果保留标志，21 天交期可以接受。请确认单价。",
-   askLabel:"询问交期",alternativeLabel:"恢复原交期",basicInfo:"本单有 7 天加急和 21 天常规两种交期。加急费按整单收取一次，忽略税费、汇率及固定成本。"}
+   askLabel:"询问交期",alternativeLabel:"恢复原交期",basicInfo:"本单有 7 天加急和 21 天常规两种交期。加急费按整单收取一次，忽略税费、汇率及固定成本。",
+   hints1:["买家要维持原价，但多了哪两项要求？哪一项是必须保留的？","先算：原方案每个赚多少？加印和加急各吃掉多少？","买家说可以接受 21 天交期——这会不会比 7 天加急更划算？"],
+   hints2:[{key:"accept",label:"照单全收"},{key:"ask",label:"先问交期（能否恢复 21 天）"},{key:"alternative",label:"重谈：保留加印，改回 21 天常规"}]}
 };
 if(typeof module!=='undefined')module.exports=CASES;
 
@@ -98,7 +648,7 @@ const price = s=>{
  if(!/^\d{1,5}(?:\.\d{1,2})?$/.test(v))return null;
  const [a,b='']=v.split('.');return Number(a)*100+Number(b.padEnd(2,'0'))||null;
 };
-const check=t=>t&&Number.isInteger(t.p)&&t.p>=1&&t.p<=9999999&&typeof t.add==='boolean'&&typeof t.fee==='boolean';
+const check=t=>!!t&&Number.isInteger(t.p)&&t.p>=1&&t.p<=9999999&&typeof t.add==='boolean'&&typeof t.fee==='boolean';
 function calc(c,t){
  if(!check(t)) throw Error('请核对单价和条款');
  const income=t.p*c.qty,base=c.base*c.qty,extra=t.add?c.extra*c.qty:0,fee=t.fee?c.fee:0;
@@ -114,33 +664,134 @@ function judge(c,t,limits) {
  if(spend>limits.budget)return {kind:'over'};
  return {kind:'ok',spend,other};
 }
-function interpret(c,text,prev){
- const t={...(prev||start(c))};
- const s=String(text).normalize('NFKC').toLowerCase().trim().replace(/(\d),(?=\d{3}\b)/g,'$1');
- const answer=(intent,warn='')=>({intent,terms:t,warn});
- if(/^(?:拒绝|不接|放弃|终止|不做|停止谈判|不成交|decline|no deal|pass)[。.!！ ]*$/.test(s))return answer('stop');
- const inquiry=/[?？]|请问|能否|有没有|是否有|多少钱|怎么|多少|可不可以|有没|can you|could you|do you|how much|what is|would you/.test(s);
- const logistics=c.id==='cup'?/货代|自提|运费|物流|运输|freight|shipping|forwarder|collect|pickup/.test(s):/交[期付货]|加急|时间|天|days?|lead time|delivery/.test(s);
- if(inquiry&&!/(?:报价|单价为|we offer|we can offer)/.test(s))return answer(logistics?'ask':'chat');
- const specific=s.match(/(?:单价(?:为|是|调至|改为|调整为|调整到)?|每(?:只|个|件)(?:为|收|报)?|报价(?:为|是)?|报价调至|usd|\$|报|调到|改为|price(?: of| is)?)\s*[:：]?\s*[$]?\s*(\d+(?:\.\d+)?)/i)
-    ||s.match(/(\d+(?:\.\d+)?)\s*(?:美元|美金|美刀|usd|元|\/只|\/个|per unit)/i)
-    ||s.match(/^(\d+(?:\.\d+)?)(?:$|[ ,，]|含|包|每|不)/);
- if(specific){const n=price(specific[1]);if(!n||n>Math.max(c.initial*10,10000))return answer('chat','金额可能是总价，或单价不符合格式。请手动填写每件单价。');t.p=n;}
- if(/原价|维持原报价|same price|original price/.test(s)&&!specific)t.p=c.initial;
- const noadd=/不(?:提供|含|要|加|做|用|带|包|印|需要)(?:定制)?(?:礼盒|标志|logo|印|加印)|普通包装|无礼盒|不加印|取消(?:礼盒|加印)|no (?:logo|gift box)|without (?:a |the )?(?:gift|custom|logo)|standard packaging/.test(s);
- if(noadd)t.add=false;
- else if(/礼盒|加印|标志|logo|gift box/.test(s))t.add=true;
- if(c.id==='cup'){
-   if(/不包(?:含)?运|不含运|不承担运费|不负责运|自提|到付|运费另[计付算]|运费自[理付]|买[方家](?:承担|付|支付|负担|安排)|(?:你们|贵[方司]|您[方们]?|客户|对方).{0,9}(?:运费|货代|运输)|运费.{0,6}(?:你|您|买方|买家|贵|客户|对方)|pick.?up|collect|you (?:pay|arrange|cover)|your (?:carrier|forwarder)|exclude shipping|without shipping/.test(s))t.fee=false;
-   else if(/包运|包邮|含运|包含.{0,15}运费|(?:我们|我方|卖方).{0,7}(?:运费|运输)|运费.{0,7}(?:我|卖方)|cover (?:the )?(?:shipping|freight)|shipping included|include shipping|free shipping/.test(s))t.fee=true;
- } else {
-   if(/21\s*(天|日|days?)|常规|正常|原交期|不加急|不用加急|三周|standard/.test(s))t.fee=false;
-   else if(/7\s*(天|日|days?)|七天|加急|rush|seven days/.test(s))t.fee=true;
+const OUT_OF_SCOPE={
+ freight_split:'运费分摊（如“一人一半 / 各付一半”）',
+ payment:'付款账期或结算方式（如赊账、信用证、提单后付款）',
+ fx:'汇率条件',
+ discount:'折扣、佣金或返点',
+ other:'题设以外的其他条件'
+};
+const SCOPE_RULES=[
+ ['freight_split',/一人一半|各(?:自)?(?:承担|支付|付|出)?一半|平摊|对半分|分摊(?:运费|运输|海运|空运|物流)?|运费.{0,6}一半|一半.{0,4}运费|split.{0,18}(?:shipping|freight|cost|it)|(?:shipping|freight).{0,14}(?:split|half|50\s*\/\s*50)|share.{0,14}(?:shipping|freight)|50\s*\/\s*50/],
+ ['payment',/账期|赊账|赊销|见提单.{0,8}(?:付款|付|后)|提单后.{0,8}(?:付款|付|\d+\s*天)|(?:net|oa)\s*[- ]?\d{2,3}\b|信用证|(?:l\/c|lc)(?:\b|$)|提单日后|后\s*(?:30|60|90)\s*天付款|pay(?:ment)?.{0,18}(?:after|upon).{0,18}(?:\bbl\b|b\/l|bill of lading|delivery)|deferred payment|credit terms?/],
+ ['fx',/汇率|汇兑|exchange rate|fx rate|\busd\s*\/\s*(?:cny|rmb)|美元兑人民币|人民币.{0,6}结算|按\s*7\.\d/],
+ ['discount',/折扣|打折|返点|佣金|commission|kickback|rebate|discount/]
+];
+function outOfScope(s){
+ for(const [k,re] of SCOPE_RULES)if(re.test(s))return k;
+ return '';
+}
+const lastIndex=(s,re)=>{
+ const g=new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'),keep=g.flags.replace('g','');
+ let m,at=-1,last=null;while((m=g.exec(s))){at=m.index;last=m;if(m[0].length===0)g.lastIndex++}
+ return at<0?null:{index:at,end:at+last[0].length,text:last[0]};
+};
+// Pick the price that belongs to the operative clause. Contrast clauses ("not X, but Y") win.
+function pickPrice(s,max){
+ let body=s,contrast=/(?:,|，|;|；)?\s*(?:\bbut\b|\bhowever\b|\binstead\b|不过|但是|但|而是)(?=\s|[\u4e00-\u9fff]|[$¥])/i.exec(s);
+ if(contrast){
+  const after=s.slice(contrast.index+contrast[0].length);
+  if(/(?:\d+(?:\.\d{1,2})?|\d+\s*块\s*\d)/.test(after))body=after;
  }
- if(/全部接受|同意全部|全部同意|都可以|接受原条件|照单全收|accept all/.test(s)&&!specific)Object.assign(t,start(c));
- if(/暂缓|再考虑|还要讨论|不接受|不能|无法|不同意|not accept|cannot|can't/.test(s)&&!specific)return answer('chat','这句话可能是在拒绝或讨论，尚未形成完整报价。');
- if(specific||noadd||/同意|可以|好的|没问题|接受|成交|确认|照单全收|维持|原价|方案|自提|承担|包运|包邮|加急|交货|还盘|礼盒|标志|^好$|^行$|accept|we can|deal|agreed|yes|^ok|we offer|include/.test(s))return answer('offer');
- return answer('chat','未识别为明确报价，可继续沟通或手动核对条件。');
+ const found=[];
+ const add=(m,raw)=>{const v=price(raw);if(v&&v<=max)found.push({v,index:m.index,end:m.index+m[0].length,raw})};
+ let m;
+ const pre=/(?:usd|us\$|\$|￥|¥)\s*(\d{1,5}(?:\.\d{1,2})?)/gi;
+ while((m=pre.exec(body)))add(m,m[1]);
+ const post=/(\d{1,5}(?:\.\d{1,2})?)\s*(?:美元|美金|美刀|usd|us\s*dollars?|dollars?|元)(?![a-z])/gi;
+ while((m=post.exec(body)))add(m,m[1]);
+ const unit=/(?:单价|每只|每个|每件|per\s+unit|each(?:\s+unit)?|(?:unit\s+)?price)\s*(?:为|是|按|调到|改为|报|of|is|at|[:：])?\s*[$]?\s*(\d{1,5}(?:\.\d{1,2})?)/gi;
+ while((m=unit.exec(body)))add(m,m[1]);
+ const slash=/(\d{1,5}(?:\.\d{1,2})?)\s*(?:\/|每)\s*(?:只|个|件|unit|pc|piece)/gi;
+ while((m=slash.exec(body)))add(m,m[1]);
+ const lead=/(?:^|[^\d.])(\d{1,5}(?:\.\d{1,2})?)(?=\s*(?:含|包含|包运|包邮|包括|可以|行|成交|deal|with\b|including\b|for\b|per\b|\/|,|，|。|$))/gi;
+ while((m=lead.exec(body))){const n=m[0].match(/\d{1,5}(?:\.\d{1,2})?/);const at=m.index+m[0].indexOf(n);add({index:at,0:n},n)}
+ const kuai=/(\d{1,4})\s*块\s*(\d)(?!\d)/g;
+ while((m=kuai.exec(body)))add(m,m[1]+'.'+m[2]);
+ const neg=/(?:\bnot\b|\bno\b|can't|cannot|won't|无法|不能|不是|不接受|而非|而不是)\s*(?:do|offer|at|for|to|按|接受|接受每只|每只)?\s*$/i;
+ const seen=new Set(),list=[];
+ for(const x of found.sort((a,b)=>a.index-b.index)){
+  const key=x.index+':'+x.v;if(seen.has(key))continue;seen.add(key);
+  const before=body.slice(Math.max(0,x.index-22),x.index);
+  if(neg.test(before))continue;
+  list.push(x);
+ }
+ if(new Set(list.map(x=>x.v)).size>1)return {ambiguous:true};
+ return list.at(-1)||null;
+}
+function interpret(c,text,prev){
+ const base={...start(c),...(prev||{})},t={...base};
+ const s=String(text??'').normalize('NFKC').trim().replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').toLowerCase().replace(/\s+/g,' ');
+ const answer=(intent,extra={})=>({intent,terms:{...t},warn:'',confidence:'high',needsConfirm:false,...extra});
+ const plain=(intent,extra={})=>({intent,terms:{...base},warn:'',confidence:'high',needsConfirm:false,...extra});
+ if(!s)return plain('chat',{confidence:'low',needsConfirm:true,warn:'请先输入你的回复。'});
+ if(/^(?:那?算了|不做了?|不谈了?|放弃|终止|结束(?:谈判|商谈)?|不成交|不合作了?|拒绝|不谈了|拉倒|不接受(?:这个|这)?(?:价格|价|报价)|(?:no deal|pass|stop|walk away|not interested|drop it))[。.!！~～\s]*$/.test(s)||/^(?:那算了|不做了|不谈了|不谈了|拉倒)/.test(s))
+  return plain('stop');
+ const scope=outOfScope(s);
+ const max=Math.max(c.initial*10,10000);
+ if(scope)return plain('outOfScope',{outOfScope:scope,warn:'这句话包含题设外条件：'+OUT_OF_SCOPE[scope]+'。本题只支持单价、定制项与'+(c.id==='cup'?'运费承担方':'交期')+'三项，请改用“自主报价”核对后再发送。'});
+ const clarify=warn=>plain('chat',{blocked:true,confidence:'low',needsConfirm:true,warn});
+ if(/\d+\.\d{3,}/.test(s))return clarify('美元单价最多保留两位小数，请核对金额后重新报价。');
+ if(/总价|合计|总金额|总货款|整单(?:价|金额)|\btotal\b|for the (?:whole|entire) order/.test(s))
+  return clarify('这里需要每件商品的美元单价。请将整单金额换算为单价，或点“自主报价”填写。');
+ if(/[¥€£]|人民币|欧元|英镑|\b(?:rmb|cny|eur|gbp)\b/.test(s))return clarify('当前案例只支持美元，请按美元单价重新报价。');
+ if(/或(?:者)?|二选一|\bor\b/.test(s)&&/\d/.test(s))return clarify('请先选定一种方案，每次只发送一组单价和条款。');
+ if(c.id==='bag'&&[...s.matchAll(/(\d+)\s*-?\s*(?:天|日|days?)/gi)].some(m=>![7,21].includes(Number(m[1]))))
+  return clarify('本题只支持 7 天加急或 21 天常规交付，请选择一种交期。');
+ const picked=pickPrice(s,max);
+ if(picked?.ambiguous)return clarify('识别到多个单价，请保留最终要发给买家的一个报价。');
+ if(!picked&&/(?:每[只个件]|单价|usd|\$)\s*(?:为|是|按)?\s*[-+]?\d|\d\s*(?:美元|美金|usd)/.test(s))
+  return clarify('请核对每件商品的美元单价，或点“自主报价”填写。');
+ const original=/原价|维持原报价|保持原价|same price|original price|按原来?的?价/.test(s);
+ if(!picked&&original)t.p=c.initial;
+ if(picked)t.p=picked.v;
+ const inquiry=/[?？]|请问|能否|有没有|是否有|多少钱|怎么|多少|可不可以|可以吗|行吗|能.{0,8}吗|有没|哪|如何|是否|can you|could you|do you|would you|how much|what is|how about|can we/i.test(s);
+ const logistics=c.id==='cup'?/货代|自提|运费|物流|运输|freight|shipping|forwarder|collect|pickup|货代费|提货/.test(s):/交[期付货]|加急|时间|天|days?|lead time|delivery|rush|expedite/.test(s);
+ // Customisation (gift box / logo)
+ const noadd=/不(?:提供|包含|含|要|加|做|用|带|包|印|需要|接受)(?:定制)?(?:礼盒|标志|logo|印|加印)|普通包装|无礼盒|没有礼盒|不要(?:定制)?礼盒|不做(?:定制)?礼盒|取消(?:礼盒|加印)|no\s+(?:custom\s+)?(?:gift\s+)?box(?:es)?|no\s+(?:logo|printing)|without\s+(?:a\s+|the\s+|custom\s+|gift\s+)?(?:boxes|box|logo|printing)|standard packaging|no logo/i;
+ const addOn=/礼盒|加印|标志|logo|gift\s*box|gift\s*boxes|custom\s*box(?:es)?|with\s+(?:the\s+)?box(?:es)?|including\s+(?:the\s+)?(?:custom\s+|gift\s+)?box(?:es)?|\bbox(?:es)?\b|printed|printing|branded/i;
+ let explicitAdd=false;
+ if(noadd.test(s)){t.add=false;explicitAdd=true}
+ else if(addOn.test(s)){t.add=true;explicitAdd=true}
+ let explicitFee=false;
+ if(c.id==='cup'){
+  const noFee=/不(?:包(?:含)?|含|愿意)(?:整单)?(?:定制礼盒和)?(?:运费|运输|物流|运(?!费))|不承担运费|不负责运|自提|到付|运费另[计付算]|运费自[理付]|买[方家](?:承担|付|支付|负担|安排|负责)|(?:你们|贵[方司]|您[方们]?|客户|对方).{0,10}(?:运费|货代|运输|承担|支付|负责)|(?:运费|货代|运输|物流).{0,8}(?:你们|贵[方司]|买方|买家|对方)|pick\s*up|pickup|collect|you\s+(?:pay|cover|arrange|handle|bear|take)|your\s+(?:carrier|forwarder|shipping|freight)|buyer\s+(?:pays?|covers?|arranges?|handles?|bears?)|freight\s+(?:is\s+)?(?:on|by)\s+(?:you|buyer)|(?:shipping|freight)\s+(?:is\s+)?(?:on|by)\s+(?:you|buyer)|exclude\s+shipping|shipping\s+excluded|freight\s+collect|(?:arrange|use)\s+(?:your|own)\s+(?:forwarder|carrier)|fob|exw\b|ex\s+works|(?:not|can't|cannot|won't|no)\s+(?:cover|including|include|pay|bear|offer)\s+(?:the\s+)?(?:shipping|freight)|(?:shipping|freight)\s+(?:is\s+)?not\s+included|不接受(?:包运|包含?运费|包邮|承担运费)|exclud(?:e|ing)\s+(?:the\s+)?(?:shipping|freight)/i;
+  const feeTrue=/包运|包邮|含运|含运费|包含(?:整单)?运费|运费(?:已|全|都)?(?:包含|含|包)|(?:包含|含|包)[^，。；,.;]{0,10}(?:运费|运输|物流)|(?:我们|我方|卖方|卖家)(?:来|这边)?(?:承担|支付|负责|出|包)?(?:整单)?(?:运费|运输|物流|海运|空运)|(?:运费|运输|物流|海运|空运)(?:由)?(?:我们|我方|卖方|卖家)(?:承担|支付|负责|出|包)?|cover\s+(?:the\s+)?(?:shipping|freight)|(?:shipping|freight)\s+(?:is\s+)?included|include\s+(?:the\s+)?(?:shipping|freight)|including\s+(?:the\s+)?(?:shipping|freight)|with\b.{0,30}\b(?:shipping|freight)\b|free\s+shipping|delivery\s+included|freight\s+included|prepaid\s+(?:shipping|freight)|cif\b|cfr\b|ddp\b|we\s+(?:pay|cover|bear|handle)\s+(?:the\s+)?(?:shipping|freight|transport)/i;
+  const shipping=s.replace(/不(?:包含|含|包)(?:定制)?礼盒(?:和|与|及|、)运费/g,'买方自提');
+  const a=lastIndex(shipping,noFee),b=lastIndex(shipping,feeTrue);
+  if(a&&(!b||a.end>b.index)){t.fee=false;explicitFee=true}
+  else if(b){t.fee=true;explicitFee=true}
+ }else{
+  const clean=s.replace(/不(?:用|需要|想)?加急|无需加急|no\s+rush|without\s+rush|not\s+rush(?:ed)?/gi,' 常规 ');
+  const slow=/21\s*(?:天|日|days?)|常规|正常|原交期|原交期|三周|standard|regular|three\s+weeks|21-day|21\s*day/gi;
+  const fast=/7\s*(?:天|日|days?)|七天|一周|加急|rush|expedited?|urgent|seven\s+days|one\s+week|7-day/gi;
+  const a=lastIndex(clean,slow),b=lastIndex(clean,fast);
+  if(a&&(!b||a.index>b.index)){t.fee=false;explicitFee=true}
+  else if(b){t.fee=true;explicitFee=true}
+ }
+ const explicitTerm=explicitAdd||explicitFee;
+ const acceptAll=/全部接受|同意全部|全部同意|都可以|接受原条件|照单全收|accept all/.test(s);
+ const bare=/^(?:全部接受|同意全部|全部同意|都可以|接受原条件|照单全收|接受|同意|可以|好的|没问题|成交|确认(?:成交|订单|下单)?|就这样|行|好|accept(?:\s+all)?|agreed?|deal|ok(?:ay)?|yes|go ahead)[。.!！~～\s]*$/i.test(s);
+ // Pure pleasantries / requests to confirm are conversation, not an offer.
+ const social=/^(?:(?:好的?|好|嗯+|哦|ok(?:ay)?|行)[，,。.!！~\s]+)*(?:谢谢|感谢|多谢|收到|明白了?|了解了?|thanks?(?:\s+you)?|thx\b|please\s+(?:confirm|check|advise|reply|let\s+me\s+know)|(?:请|麻烦|辛苦|烦请)(?:你|您)?(?:尽快|及时|再)?(?:确认|回复|查收|安排)|(?:等待|等)(?:你|您)的?确认)/i;
+ if(social.test(s)&&!picked)return plain('chat',{confidence:'high'});
+ if(acceptAll&&!explicitTerm)Object.assign(t,start(c));
+ if(/^(?:不接受|不同意|不可以|不行|不要|拒绝|无法接受|不能接受)/.test(s)&&!picked&&!explicitTerm)
+  return plain('chat',{confidence:'low',needsConfirm:true,warn:'这句话可能是在拒绝或讨论，尚未形成完整报价。可以改为明确还盘，或结束谈判。'});
+ const offerWord=/同意|接受|可以|好的|没问题|成交|维持|原价|方案|还盘|deal|agreed?|^ok|we offer|i can do|i can offer|we can do|our offer|confirm the (?:order|deal)/i.test(s);
+ if(picked||original||explicitTerm||acceptAll||bare||(!inquiry&&offerWord)){
+  if(inquiry&&!picked&&!original&&!acceptAll&&!bare&&explicitTerm&&!/(?:改为|改成|调整为|改按|就按|按此|接受|同意|成交|确认|方案|还盘|那就|那按|请按|按.{0,6}(?:算|报|执行))/.test(s))
+   return plain(logistics?'ask':'chat',{confidence:'high'});
+  if(acceptAll&&!explicitTerm){t.add=true;t.fee=true}
+  const fullAccept=acceptAll||bare;
+  const solid=fullAccept||(!!picked&&explicitTerm)||(!picked&&!original&&explicitTerm);
+  const note=!explicitTerm&&(picked||original)?'未提到其他条款，已沿用上一版；请核对后再发送。':'';
+  return answer('offer',{confidence:solid?'high':'low',needsConfirm:!solid,warn:note});
+ }
+ if(inquiry)return plain(logistics?'ask':'chat',{confidence:'high'});
+ if(/^\s*(?:谢谢|感谢|thanks?(?:\s+you)?|thank\s+you|你好|您好|hello|hi|早上好|下午好)[。.!！~～\s]*$/i.test(s))
+  return plain('chat',{confidence:'high'});
+ return plain('chat',{confidence:'low',needsConfirm:true,warn:'没有识别出明确报价。可以继续沟通，或点“自主报价”核对条款。'});
 }
 const decimal=n=>(n/100).toFixed(2);
 const dollars=(n,fixed=false)=>(n<0?'−':'')+'$'+(Math.abs(n)/100).toLocaleString('en-US',{minimumFractionDigits:fixed||n%100?2:0,maximumFractionDigits:2});
@@ -152,7 +803,7 @@ function terms(c,t,en=false){
 function reply(c,k,t){
  const s={
  ask:[c.infoEN,c.infoZH],
- chat:['Please specify the unit price and which terms you can offer. We can then review your proposal.','请告诉我你们能提供的单价和附加条件，我再确认是否合适。'],
+ chat:['Thanks for your note. Please send us your unit price and terms, and we will review the offer.','收到。请把你们的单价和交易条件发过来，我们再确认是否接受。'],
  missing:[c.id==='cup'?'Custom gift boxes are required for this launch. Could you include them?':'The logo is essential. Can you revise your offer?',c.add+'是这笔订单的必要条件，请保留后重新报价。'],
  over:['That exceeds our budget. Could you revise the price or the delivery arrangement?','这超过了我们的预算，能否调整单价或交付方式？'],
  ok:['That works for us. Please confirm: '+terms(c,t,true)+'.','这个方案可以接受。请确认：'+terms(c,t)+'。'],
@@ -166,7 +817,7 @@ function score(c,a) {
  const alt=calc(c,a.terms);
  return x+Number(!!a.message.trim())+Number(a.result===alt.net)+Number(a.terms.add&&alt.net>=c.goal&&alt.income<=1380000);
 }
-return {price,check,calc,start,original,judge,interpret,decimal,dollars,terms,reply,score};
+return {price,check,calc,start,original,judge,interpret,decimal,dollars,terms,reply,score,OUT_OF_SCOPE,outOfScope};
 })();
 if(typeof module!=='undefined')module.exports=Trade;
 
@@ -190,67 +841,9 @@ const paths={
  bulb:'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Zm1 3h4',
  plus:'M12 4v16M4 12h16',edit:'m4 16 13-13 4 4L8 20l-5 1 1-5Zm10-10 4 4',eye:'M2 12Q12-4 22 12 12 28 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
  key:'M14 3a6 6 0 1 1-1 11L6 21H3v-4l6-6a6 6 0 0 1 5-8Zm2 4v1',
- flag:'M5 22V4q4-3 8-1t7 0v11q-4 2-7 0t-8 1',
+ flag:'M5 22V4q4-3 8-1t7 0v11q-4 2-7 0t-8 1'
 };
-function ic(k,size=18){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`}
-const logo='<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#086a61"/><path d="M8 20a12 12 0 0 1 21-7l2-4v10h-10l4-3a7 7 0 0 0-12 4Z" fill="white"/><path d="M32 21a12 12 0 0 1-21 6l-2 4V21h10l-4 3a7 7 0 0 0 12-3Z" fill="#8be6c3"/></svg>';
-function portrait(c){
- const female=c.id==='cup';
- return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true">
- <rect width="80" height="80" fill="${female?'#f7dcb8':'#c5dfed'}"/>
- ${female?'<path d="M13 70C16 54 12 13 34 9Q62 2 65 39L70 68Z" fill="#66372e"/><path d="M17 54Q9 12 39 8Q54 8 58 18Q31 10 17 54" fill="#98583d"/>':''}
- <path d="M6 81Q7 66 31 60h18Q73 65 74 81" fill="${female?'#245967':'#2e4a73'}"/>
- <path d="M32 48h16l2 14-10 12-10-12Z" fill="#eb9c70"/>
- <path d="M21 32Q22 14 40 14T59 32L56 46Q52 59 40 59T24 46Z" fill="#ffcb9d"/>
- <path d="M22 34q-6-6-4 4t6 5m34-9q6-6 4 4t-6 5" fill="#ffc397"/>
- <path d="${female?'M18 37Q16 11 38 10Q60 8 61 35Q52 35 43 19Q37 30 18 37':'M19 33Q13 7 37 10Q54 9 60 5Q67 18 59 33L54 24Q30 25 27 21L22 35Z'}" fill="${female?'#713c30':'#312a30'}"/>
- <path d="M27 32q4-2 8 0m10 0q5-2 8 0" stroke="#6c3d29" fill="none" stroke-width="2" stroke-linecap="round"/>
- <ellipse cx="31" cy="37" rx="1.7" ry="2.2" fill="#29232b"/><ellipse cx="49" cy="37" rx="1.7" ry="2.2" fill="#29232b"/>
- <path d="m40 38-2 5 4 1" stroke="#d58862" fill="none"/><path d="M33 47q7 3 14 0-6 10-14 0" fill="#a44c3e"/><path d="M35 48h10q-5 3-10 0" fill="white"/>
- <path d="M30 59l10 14-10-2-6-8ZM50 59 40 73l10-2 6-8Z" fill="#fff5e7"/>
- </svg>`
-}
-function art(c,prefix='v'){
- const cup=c.id==='cup';
- let skyline='',containers='',waves='';
- for(let i=0;i<34;i++){const h=(i*83)%36+7;skyline+=`<path d="M${i*16-5} 151v-${h}h14v${h}" fill="${i%3?'#99c9c9':'#b6d9d4'}"/>`}
- for(let j=0;j<3;j++)for(let i=0;i<(j===2?4:6);i++){
- const x=19+30*i,y=151-14*j;
- containers+=`<g transform="translate(${x} ${y})"><rect width="29" height="13" rx="1" fill="${['#ee8148','#faf1d3','#42767a','#cb573b','#448d91'][(j*3+i)%5]}"/><path d="M4 2v9m4-9v9m4-9v9m4-9v9m4-9v9m4-9v9" stroke="#183f52" stroke-opacity=".22" stroke-width="2"/></g>`
- }
- for(let i=0;i<48;i++)waves+=`<rect x="${i*83%480}" y="${177+i*31%55}" width="${i*21%53+4}" height="2" rx="1" opacity="${i%2?.33:.66}" fill="#e4ffff"/>`;
- return `<svg viewBox="0 0 480 230" preserveAspectRatio="xMidYMid slice" class="scene" aria-hidden="true"><defs>
- <linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#9ddedc"/><stop offset="1" stop-color="#f4f6dc"/></linearGradient>
- <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#5baaaa"/><stop offset="1" stop-color="#a0d9cb"/></linearGradient>
- <linearGradient id="steel"><stop stop-color="#38545b"/><stop offset=".18" stop-color="#dfefed"/><stop offset=".32" stop-color="#faf9dc"/><stop offset=".65" stop-color="#8198a2"/><stop offset=".9" stop-color="#365359"/><stop offset="1" stop-color="#acc8c3"/></linearGradient>
- <linearGradient id="paint"><stop stop-color="#275f60"/><stop offset=".1" stop-color="#388f87"/><stop offset=".28" stop-color="#62b5a7"/><stop offset=".54" stop-color="#32867d"/><stop offset=".8" stop-color="#175754"/><stop offset=".95" stop-color="#174848"/><stop offset="1" stop-color="#347471"/></linearGradient>
- <linearGradient id="lid"><stop stop-color="#0b292e"/><stop offset=".29" stop-color="#365659"/><stop offset=".8" stop-color="#132a2d"/><stop offset="1" stop-color="#0e2229"/></linearGradient>
- <linearGradient id="canvas"><stop stop-color="#e2c6a0"/><stop offset=".26" stop-color="#ffeed0"/><stop offset=".6" stop-color="#f3dfbf"/><stop offset=".95" stop-color="#d1ae81"/></linearGradient>
- </defs>
- <rect width="480" height="230" fill="url(#sky)"/><circle cx="145" cy="80" r="41" fill="#fee7ab"/><circle cx="145" cy="80" r="34" fill="#ffc56e"/>
- <path fill="#fffef3" opacity=".84" d="M-10 69q15-18 33-9 16-20 32-5 23-5 26 9h26q12 0 15 6H-10M167 93q7-12 34-10 18-26 42 0 26-4 36 10Zm190-38q17-16 29-10 11-21 31-6 30-8 54 16Z"/>
- <path d="M0 138Q27 90 53 99L99 124 163 110 204 128 273 84 332 103 422 90 480 130V172H0" fill="#97cdc7" opacity=".6"/>${skyline}
- <g fill="none" stroke="#559999" stroke-width="4" stroke-linejoin="round"><path d="M198 163l25-67v65m-38-66h102l-64-36v36l29 68m-54-68 25-36m33 37v26M11 139l21-58h65L30 55v80M5 81h27V55M80 81v21"/></g>
- <g stroke="#2c565b" opacity=".96" fill="none" stroke-width="2" stroke-linecap="round"><path d="M58 34q6-1 10 4 3-7 10-8m87 0q5-1 8 3 2-6 8-6m5 16q3-1 5 2 3-5 7-5"/></g>
- <path fill="url(#sea)" d="M0 150H480V230H0Z"/>${containers}
- <path d="M1 142h34v-14h-5v-13h28v12h-4v32H1Z" fill="#f6f2d7"/><path d="M32 118h23v4H32Zm10-14h2v12h-2Z" fill="#21525a"/>
- <path d="M0 155h169l14-9h58l-30 34H17Z" fill="#1c4857"/><path d="M13 173h204l-6 8H17Z" fill="#ca6144"/>
- <path d="M200 153h22m-28 7h17" stroke="#fff3c1" stroke-width="2"/>${waves}
- <path d="m144 230 131-50h205v50" fill="#dbac79"/><path d="M176 226h304m-248-26h248m-223-12h223m-170-7-88 49m135-49-29 49m92-49 21 49" stroke="#986238" stroke-width="2" opacity=".5"/>
- <path d="m389 129 40-12 68 16-52 14Z" fill="#f6cb86"/><path d="M389 129l56 13v66l-56-14Z" fill="#d79a62"/><path d="M445 142l52-10v63l-52 13" fill="#ae714b"/><path d="m411 134 38-12 14 3-37 13v19l-15-4Z" fill="#ffe0a6"/><path d="m392 179 34 8v-16l-34-7" fill="#fff2d7"/>
- <ellipse cx="330" cy="204" rx="103" ry="10" fill="#674930" opacity=".27"/>
- ${cup?`<g transform="rotate(6 324 124)">
- <path d="M287 58Q246 49 262 25T300 37" fill="none" stroke="#18383a" stroke-width="10"/>
- <rect x="283" y="23" width="78" height="38" rx="9" fill="url(#lid)"/><ellipse cx="322" cy="26" rx="36" ry="4" fill="#3c5657"/>
- <path d="M287 52q33 5 70 0v18h-70" fill="url(#steel)"/>
- <path d="M286 61q36 5 72 0c1 13 11 11 11 29v101q-1 17-47 17t-47-17V90c0-18 10-16 11-29" fill="url(#paint)"/>
- <path d="M275 188q44 11 94 0v8q-1 10-47 10t-47-10Z" fill="url(#steel)"/>
- <path d="M285 83q0-6 11-15m-12 22v83" stroke="#d6ffeb" stroke-width="4" stroke-linecap="round" opacity=".27"/>
- <path d="M302 134l16-23 8 12 6-8 13 19Zm-3 5q10-4 21 0t21-1" fill="none" stroke="#d3f0df" stroke-width="2.5" stroke-linejoin="round"/>
- </g>`:`<g transform="rotate(-6 319 129)"><path d="M289 116V60c0-60 62-60 62 0v56" fill="none" stroke="#a68256" stroke-width="14"/><path d="M277 116V60c0-60 62-60 62 0v56" fill="none" stroke="#edce9e" stroke-width="13"/>
- <path d="M231 79h166l-10 116-26 15H245Z" fill="url(#canvas)"/><path d="M372 79h25l-10 116-26 15Z" fill="#bd976c"/><path d="M235 93h135M247 197h114" fill="none" stroke="#ac8152" stroke-dasharray="3"/><circle cx="304" cy="147" r="29" fill="#16796d"/><path d="M280 155q15-22 27-7t22-10" stroke="#f3dfbf" stroke-width="5" fill="none"/></g>`}
- </svg>`.replace(/id="(\w+)"/g,'id="'+prefix+'$1"').replace(/url\(#/g,'url(#'+prefix);
-}
+function ic(k,size=18){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.help}"/></svg>`}
 
 'use strict';
 // Only the deployed web app can opt in. The downloaded file stays fully offline.
@@ -291,16 +884,20 @@ function createBuyerClient(endpoint,transport=fetch){
 if(typeof module!=='undefined')module.exports=createBuyerClient;
 
 'use strict';
-const $=s=>document.querySelector(s),root=$('#root'),modal=$('#modal'), money=Trade.dollars;
+const $=s=>document.querySelector(s),root=$('#root'),modal=$('#modal'),money=Trade.dollars;
 const H=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const act=(key,label,cls='',ico='',title='')=>`<button type="button" class="${cls}" data-act="${key}" ${title?`title="${title}" aria-label="${title}"`:''}>${ico?ic(ico):''}${label}</button>`;
-const now=()=>new Date().toISOString(), stamp=t=>new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const now=()=>new Date().toISOString();
+const stamp=t=>new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const signed=n=>(n>0?'+':'')+money(n);
 const anon=()=>'S'+Math.random().toString(36).slice(2,7).toUpperCase();
-const fresh=(id='cup',turns=[],from='')=>({id,turns,from,time:now(),draft:''});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fresh=(id='cup',turns=[],from='')=>({id,turns,from,time:now(),draft:'',accept:null});
 const initial=()=>({run:fresh(),records:[],quizzes:[],student:anon(),translation:true,imports:[]});
 const storage='tradereplay-demo-1';
 let saved;try{saved=JSON.parse(localStorage.getItem(storage))}catch{}
-let db=saved?.run?saved:initial(),view='desk',busy=false,aiOn=false,pending=null,toastTimer,model='',storageOK=true;
+let db=saved&&saved.run?Object.assign(initial(),saved):initial();
+if(!Array.isArray(db.records))db.records=[];if(!Array.isArray(db.quizzes))db.quizzes=[];if(!Array.isArray(db.imports))db.imports=[];
+let view='desk',busy=false,aiOn=false,aiMode=LOCAL_LIMITS?'offline':'local',model='',pending=null,reviewId='',compareId=null,editState=null,toastTimer,storageOK=true;
 const cloudBase=CLOUD_ORIGIN==='self'||location.hostname.endsWith('.vercel.app')?location.origin:
  location.origin==='https://hopper55.github.io'?CLOUD_ORIGIN:'';
 const cloud=LOCAL_LIMITS&&location.protocol==='https:'&&cloudBase?createBuyerClient(cloudBase+'/api/trade'):null;
@@ -311,191 +908,504 @@ function useRules(msg){
  disableCloud();display(false);
  toast(msg+' 已切回规则模式。');
 }
-const cse=()=>CASES[db.run.id], last=()=>db.run.turns.at(-1), baseline=()=>last()?.t||Trade.start(cse());
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3700);}
+const cse=()=>CASES[db.run.id];
+const last=()=>db.run.turns.at(-1);
+const getRecord=id=>db.records.find(r=>r.uid===id);
+const baselineTerms=()=>{const t=last()?.t;return Trade.check(t)?t:Trade.start(cse())};
+const act=(key,label,cls='',ico='',title='')=>`<button type="button" class="${cls}" data-act="${key}" ${title?`title="${H(title)}" aria-label="${H(title)}"`:''}>${ico?ic(ico):''}${label}</button>`;
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3900)}
 function save(){try{localStorage.setItem(storage,JSON.stringify(db))}catch{if(storageOK)toast('此浏览器无法保存，请在关闭页面前导出记录。');storageOK=false}}
-function open(title,body,foot='',wide=false){
- modal.className=wide?'wide':'';
- modal.innerHTML=`<header><h2>${title}</h2>${act('close','','icon','close','关闭')}</header><div class="dialogbody">${body}</div>${foot?`<footer>${foot}</footer>`:''}`;
- if(!modal.open)modal.showModal();modal.scrollTop=0;
+function display(scroll=true){
+ const page=view==='review'?reviewPage():view==='records'?records():view==='class'?classroom():desk();
+ root.innerHTML=top()+`<main class="wrap">${page}</main>`;
+ if(scroll){
+  if(view==='desk'&&pending)$('#reply')?.scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
+ }
 }
-function close(){modal.close();modal.innerHTML=''}
-function row(a,b,cls=''){return `<div class="row ${cls}"><span>${a}</span><strong>${b}</strong></div>`}
+
+function computeAccept(c,turns){
+ let acc=null;
+ turns.forEach((x,i)=>{
+  if(x.intent==='offer'){
+   if(x.kind==='ok'&&Trade.check(x.t))acc={t:{...x.t},index:i,spend:Number.isFinite(x.spend)?x.spend:undefined,other:Number.isFinite(x.other)?x.other:undefined};
+   else acc=null;
+  }
+ });
+ return acc;
+}
+function acceptOf(run){
+ if(!run)return null;
+ if(run.accept&&run.accept.t&&Trade.check(run.accept.t))return run.accept;
+ const a=computeAccept(CASES[run.id],run.turns||[]);
+ if(a)return a;
+ if((run.turns||[]).at(-1)?.kind==='ok'){const x=run.turns.at(-1);return {t:Trade.check(x.t)?x.t:Trade.start(CASES[run.id]),index:run.turns.length-1,spend:x.spend,other:x.other}}
+ return null;
+}
+const stateTerms=()=>pending?.type==='offer'?pending.terms:baselineTerms();
+const recTerms=r=>Trade.check(r.accept?.t)?r.accept.t:Trade.check(r.t)?r.t:(computeAccept(CASES[r.id],r.turns||[])?.t||Trade.start(CASES[r.id]));
+const roundNo=r=>{const same=db.records.filter(x=>x.id===r.id&&x.student===r.student).slice().sort((a,b)=>Date.parse(a.end)-Date.parse(b.end));return Math.max(1,same.findIndex(x=>x.uid===r.uid)+1)};
+function goalStatus(bill,c){const diff=bill.net-c.goal;if(diff>=0)return{ok:true,label:diff===0?'刚好达标':'达标 · 多 '+money(diff),short:diff===0?'刚好达标':'已达目标'};if(bill.net<0)return{ok:false,label:'预计亏损 '+money(-bill.net),short:'距目标还差 '+money(-diff)};return{ok:false,label:'距目标还差 '+money(-diff),short:'距目标还差 '+money(-diff)}}
+function finalOfferTurn(r){for(let i=(r.turns||[]).length-1;i>=0;i--)if(r.turns[i].intent==='offer')return r.turns[i];return null}
+function modeInfo(){
+ if(cloud)return aiOn?{cls:'live',label:'AI 买家 · DeepSeek',title:'查看共享额度或切回规则模式'}:{cls:'',label:'开启 AI 买家',title:'输入课堂体验码启用 DeepSeek，默认使用本地规则'};
+ if(LOCAL_LIMITS)return{cls:'off',label:'规则版 · 离线演练',title:'离线单文件：只使用内置规则，不调用大模型'};
+ if(aiMode==='cloud')return aiOn?{cls:'live',label:'AI 买家 · DeepSeek 在线',title:'线上 AI 模式：模型只管理解与措辞，金额与成交由服务端规则执行'}:{cls:'warn',label:'规则版 · 模型未配置',title:'线上服务未配置 DEEPSEEK_API_KEY，当前使用规则回复'};
+ return aiOn?{cls:'live',label:'DeepSeek · 本机已连接',title:'本机模式：已连接 DeepSeek，密钥仅保存在本机服务内存'}:{cls:'',label:'规则版 · 本机模式',title:'本机模式：可点击填写自己的 DeepSeek Key'};
+}
+
+/* ---------- top / modals ---------- */
 function top(){
- return `<header class="topbar"><div class="frame nav"><div class="brand">${logo}<div><b>重谈一单</b><small>TradeReplay</small></div></div>
- <nav>${[['desk','谈判工作台','chat'],['records','复盘记录','history'],['class','课堂工具','school']].map(([a,b,i])=>act(a,b,view===a?'active':'',i)).join('')}</nav>
- <div class="right">${act('setup',`<i class="dot ${aiOn?'green':''}"></i>${aiOn?'DeepSeek':cloud?'开启 AI':'离线模式'}${ic('down',14)}`,'mode','','模型设置')}${act('help','','icon','help','使用指南')}</div>
- </div></header>`
+ const m=modeInfo(),navKey=view==='desk'?'desk':(view==='class'?'class':'records');
+ return `<header class="top"><div class="top-in">
+  <button type="button" class="brand" data-act="desk" aria-label="重谈一单 谈判台"><span class="seal">重</span><span><b>重谈一单</b><small>TRADEREPLAY</small></span></button>
+  <nav aria-label="主导航">${[['desk','谈判台'],['records','复盘记录'],['class','课堂工具']].map(([a,b])=>`<button type="button" data-act="${a}" class="${navKey===a?'on':''}">${b}</button>`).join('')}</nav>
+  <div class="top-right"><button type="button" class="mode ${m.cls}" data-act="setup" title="${H(m.title)}"><i></i>${m.label}</button>${act('help','','iconbtn','help','使用指南')}</div>
+ </div></header>`;
 }
-function summary(c){
- return `<aside class="card sheet"><div class="illustration">${art(c)}<span class="serial">${ic('ship',16)} 上海 ${ic('arrow',16)} ${c.destination}</span></div>
- <div class="sheetbody"><h3>${ic('list',19)}订单资料<small>USD</small></h3>
- ${row('采购数量',c.qty.toLocaleString('en-US')+' '+c.unit)}
- ${row('初始报价',money(c.initial,true)+' <small>/ '+c.unit+'</small>')}
- ${row('基础成本',money(c.base,true)+' <small>/ '+c.unit+'</small>')}
- <div class="extra"><h4>附加成本</h4>
- ${row(c.add,'+'+money(c.extra,true)+' <small>/ '+c.unit+'</small>')}
- ${row(c.feeName,'+'+money(c.fee)+' <small>/ 单</small>')}</div>
- <div class="goal">${ic('target',22)}<b>目标结余</b><strong>≥ ${money(c.goal)}</strong></div>
- </div></aside>`;
+function open(title,body,foot='',wide=false){
+ editState=editState||null;
+ modal.className=wide?'wide':'';
+ modal.setAttribute('aria-labelledby','mtitle');
+ modal.innerHTML=`<header class="modal-head" tabindex="-1"><h2 id="mtitle">${title}</h2>${act('close','','iconbtn dialog-close','close','关闭')}</header><div class="dialogbody">${body}</div>${foot?`<footer>${foot}</footer>`:''}`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;
+ const first=modal.querySelector('.dialogbody input:not([type=hidden]):not([disabled]),.dialogbody select,.dialogbody textarea')||modal.querySelector('.modal-head');
+ setTimeout(()=>first?.focus({preventScroll:true}),0);
 }
-function bubble(c,x,idx){
- const text=x.intro?.en?H(x.intro.en)+' ':'', trans=x.intro?.zh?H(x.intro.zh)+' ':'';
- return `<div class="incoming"><div class="bubble"><div class="english" lang="en">${text}${H(x.en)}</div>
- ${db.translation?`<div class="zh">${trans}${H(x.zh)}</div>`:''}</div>
- ${idx===-1?act('translate',db.translation?'收起译文':'查看中文译文','translate','translate'):`<small class="source">${x.via==='DeepSeek'?'DeepSeek 对话，条款由规则核对':'规则回复'}</small>`}</div>`
+function close(){if(modal.open)modal.close();modal.innerHTML='';editState=null}
+async function api(name,data){
+ const res=await fetch('/api/'+name,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(24000)}:{cache:'no-store'});
+ const r=await res.json();if(!res.ok)throw Error(r.error||'服务请求失败');return r;
 }
-function turns(c,run,canReplay=false,rid=''){
- return bubble(c,c,-1)+run.turns.map((x,i)=>`<div class="outgoing"><div>${H(x.text)}${x.intent==='offer'?`<small>${H(Trade.terms(c,x.t))}</small>`:''}</div>${canReplay?act('rewind:'+rid+':'+i,'从这句重谈','link','undo'):''}</div>${bubble(c,x,i)}`).join('');
+
+/* ---------- desk ---------- */
+function letterCard(c){
+ return `<article class="letter card">
+  <div class="letter-head">
+   <span class="avatar" aria-hidden="true">${c.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</span>
+   <div class="who"><b>${c.name}</b><span>${c.company} · 采购经理 · ${c.country}${c.destination}</span></div>
+   <div class="stamp"><b>询盘 · 第 1 封</b><br>${c.sku} · USD</div>
+  </div>
+  <div class="letter-body">
+   <p class="en-text" lang="en">${c.letterHtml}</p>
+   ${db.translation?`<p class="zh-text"><b>译文</b>　${H(c.zh)}</p>`:''}
+  </div>
+  <div class="letter-foot"><span>发送前请核对条件；未确认的意向不计入本单。</span>${act('info','查看条款背景','textlink')}</div>
+ </article>`;
+}
+function turnsHtml(c,r,canReplay=false,rid=''){
+ if(!r.turns.length)return '';
+ return `<div class="turns" aria-live="polite">${r.turns.map((x,i)=>{
+  const isOffer=x.intent==='offer';
+  const term=isOffer?`<span class="terms-inline">${H(Trade.terms(c,Trade.check(x.t)?x.t:Trade.start(c)))}</span>`:'';
+  const intro=x.intro?.en?H(x.intro.en)+' ':'',introZh=x.intro?.zh?H(x.intro.zh)+' ':'';
+  return `<div class="turn">
+   <div class="turn-out">
+    <div class="turn-label"><span>你的${isOffer?'报价':'回复'}</span>${term}${canReplay&&isOffer?`<button type="button" class="textlink" data-act="rewind:${rid}:${i}">从这句重谈</button>`:''}</div>
+    <div class="out-bubble">${H(x.text)}</div>
+   </div>
+   <div class="turn-in">
+    <div class="turn-label"><span>${c.name} · 买家回复</span>${x.via==='DeepSeek'?'<span class="src-tag ai">DeepSeek 措辞</span>':x.fallback?'<span class="src-tag">规则兜底</span>':''}${x.kind==='ok'?'<span class="src-tag ok">已接受条款</span>':''}</div>
+    <div class="in-bubble"><div class="en" lang="en">${intro}${H(x.en)}</div>${db.translation?`<div class="zh">${introZh}${H(x.zh)}</div>`:''}</div>
+   </div>
+  </div>`;
+ }).join('')}</div>`;
+}
+function ledger(c,t,note){
+ const bill=Trade.calc(c,t),g=goalStatus(bill,c),orig=Trade.calc(c,Trade.original(c));
+ return `<div class="lhead"><div><h2>订单账本</h2><div class="sub">${note}</div></div><span class="usd">USD</span></div>
+ <div class="lrows">
+  <div class="lrow"><span>采购数量</span><strong>${c.qty.toLocaleString('en-US')} ${c.unit}</strong></div>
+  <div class="lrow"><span>销售额<em>@ ${money(t.p,true)} / ${c.unit}</em></span><strong>${money(bill.income)}</strong></div>
+  <div class="lrow"><span>基础成本<em>@ ${money(c.base,true)} / ${c.unit}</em></span><strong>${money(-bill.base)}</strong></div>
+  <div class="lrow sub"><span>${t.add?c.add:c.basic}<em>${t.add?`${money(c.extra,true)} / ${c.unit}`:'未包含，不计'}</em></span><strong>${money(-bill.extra)}</strong></div>
+  <div class="lrow sub"><span>${c.feeName}<em>${t.fee?(c.id==='cup'?'卖方承担':'7 天加急'):(c.id==='cup'?'买方自提':'21 天常规')}</em></span><strong>${money(-bill.fee)}</strong></div>
+  <div class="lrow total"><span>预计订单结余</span><strong class="${bill.net<0?'neg':bill.net>=c.goal?'pos':''}">${money(bill.net)}</strong></div>
+ </div>
+ <div class="lgoal ${g.ok?'':'miss'}"><b>目标结余 ≥ ${money(c.goal)}</b><span class="hit">${g.ok?(g.label==='刚好达标'?'刚好达标':'已达标'):g.short}</span></div>
+ <div class="lfoot"><span>原方案（${c.orig}）<br><b>结余 ${money(orig.net)}</b></span><span class="tr">按当前条款<br>保本 <b>${money(bill.min,true)}</b> · 达标 <b>${money(bill.target,true)}</b></span></div>`;
+}
+function parseCard(c,p){
+ const bill=Trade.calc(c,p.terms),g=goalStatus(bill,c);
+ const src=p.via==='DeepSeek'?'DeepSeek 读单 + 规则核对':(p.via==='规则回退'||p.via==='规则')?'本地规则识别':'人工核对';
+ const feeLabel=c.id==='cup'?'运费承担':'交付时间';
+ const status=!g.ok?g.label:(g.label==='刚好达标'?'刚好达标':g.label);
+ return `<section class="reply card pending" id="reply" aria-live="polite">
+  <div class="rhead"><span class="kicker">待确认回复</span><span class="src-chip">${src}</span></div>
+  <div class="parse">
+   <div class="phead"><b>${ic('check',16)} 已识别为报价，请核对三项条款</b><small>${p.needsConfirm?'把握一般，请重点核对':'发送前可逐项修改'}</small></div>
+   <blockquote class="quoted">${H(p.text)}</blockquote>
+   <div class="clauses">
+    <div class="clause"><small>单价 / ${c.unit}</small><b><span class="amount">${money(p.terms.p,true)}</span><em>USD</em></b></div>
+    <div class="clause"><small>定制要求</small><b>${p.terms.add?c.add:c.basic}</b></div>
+    <div class="clause"><small>${feeLabel}</small><b>${p.terms.fee?c.yes:c.noFee}</b></div>
+   </div>
+   <div class="project ${g.ok?'good':'bad'}">
+    <span>按待发送条款预计订单结余</span>
+    <b class="${bill.net<0?'neg':g.ok?'pos':'warn'}">${money(bill.net)}</b>
+    <em>${g.ok?'达到目标':'未达目标'} · ${g.ok&&g.label!=='刚好达标'?g.label:g.ok?'刚好达标':g.short}</em>
+   </div>
+   ${p.warn?`<p class="parse-warn">${ic('bulb',15)} ${H(p.warn)}</p>`:''}
+   <p class="parse-note">发送即视为正式报价。<b>买家同意后，还需你再次确认才会成交并结算。</b></p>
+   <div class="parse-acts">${act('sendpending','确认发送报价','btn solid','send')}${act('editpending','修改条款','btn','edit')}${act('asChat','仅作沟通','btn ghost')}${act('cancelpending','返回修改','btn ghost')}</div>
+  </div>
+ </section>`;
+}
+function blockCard(c,p){
+ const out=p.subtype==='outOfScope';
+ const src=p.via==='DeepSeek'?'DeepSeek 读单':(p.via==='规则回退'?'规则兜底识别':'本地规则识别');
+ return `<section class="reply card pending block ${out?'scope':'clarify'}" id="reply" aria-live="polite">
+  <div class="rhead"><span class="kicker">${out?'题设外条件':'没有把握'}</span><span class="src-chip">${src}</span></div>
+  <div class="parse">
+   <div class="phead"><b>${out?'这句话不在本题规则内':'没太读懂你的回复'}</b><small>系统没有发送这句话</small></div>
+   <blockquote class="quoted">${H(p.text)}</blockquote>
+   <p class="parse-warn">${H(p.warn||'')}</p>
+   ${out?`<p class="parse-note">本题只支持单价、定制项与${c.id==='cup'?'运费承担方':'交期'}。模型只负责理解与措辞，金额和成交由规则执行；遇到不支持的条款，系统宁可停下来让你核对，也不会默默按别的条件算账。</p>`:`<p class="parse-note">可以返回修改、换一种更明确的说法，或直接用“自主报价”手动选择条款。如果只是想和买家聊聊，就选“仅作沟通”。</p>`}
+   <div class="parse-acts">${act('cancelpending','返回修改','btn solid')}${out?act('manual','改为自主报价','btn','edit'):act('asChat','仅作沟通','btn')}${!out?act('manual','自主报价','btn ghost','edit'):''}</div>
+  </div>
+ </section>`;
+}
+function replyPanel(c){
+ const acc=acceptOf(db.run);
+ const banner=acc&&!pending?`<div class="approve">${ic('check',18)}<div><b>买家已接受这个方案</b><span>${H(Trade.terms(c,acc.t))}。核对后确认成交，生成结算单；原记录会保留。</span></div>${act('deal','确认成交','btn solid')}</div>`:'';
+ if(pending?.type==='offer')return banner+parseCard(c,pending);
+ if(pending?.type==='block')return banner+blockCard(c,pending);
+ return banner+`<section class="reply card" id="reply">
+  <div class="rhead"><span>你的回复　·　中文或英文均可</span><div class="rhead-acts">${act('translate',db.translation?'收起译文':'显示译文','textlink')}${act('stop','结束谈判','textlink dark')}</div></div>
+  <div class="draftbox">
+   <textarea id="draft" rows="2" maxlength="600" aria-label="回复买家" placeholder="输入你的回复，中文或英文均可…">${H(db.run.draft)}</textarea>
+   <button type="button" class="send" data-act="send">${ic('send',17)}核对并发送</button>
+  </div>
+  <div class="reply-foot">
+   <div class="reply-help">${act('hint','需要提示？','btn ghost','bulb')}${act('manual','自主报价','btn ghost','edit')}</div>
+   <span class="tip">Enter 发送 · Shift + Enter 换行</span>
+  </div>
+ </section>`;
 }
 function desk(){
- const c=cse(),r=db.run,count=db.records.filter(x=>x.id===c.id&&x.student===db.student).length+1,ok=last()?.kind==='ok';
- return `<div class="titleline"><div><span class="index">案例 ${c.no}</span><h1>${c.title}</h1>${act('switch','切换案例','subtle','switch')}</div>
- <div class="steps"><b class="${!ok?'current':''}"><i>1</i> 商谈</b><em></em><b class="${ok?'current':''}"><i>2</i> 确认</b><em></em><b><i>3</i> 复盘</b></div></div>
- <section class="desk">${summary(c)}
- <article class="card chat"><header><span class="headpic">${portrait(c)}</span><div><h3>${c.name}</h3><p>${c.company} <span>·</span> ${c.country}${c.destination}</p></div>
- <div class="right"><span class="round">第 ${count} 次谈判</span>${act('reset','','icon','reset','重新开始本次谈判')}</div></header>
- <div id="stream" class="stream" aria-live="polite"><div class="start"><span>${r.from?'已回到谈判节点':'买家发来询盘'}</span></div>${turns(c,r)}
- ${ok?`<div class="approve">${ic('check')} 买家接受了你的提议，请核对后确认。${act('deal','确认成交','primary')}</div>`:''}
+ const c=cse(),r=db.run,acc=acceptOf(r),count=db.records.filter(x=>x.id===c.id&&x.student===db.student).length+1;
+ const note=pending?.type==='offer'?'按待发送条款试算':acc?'按买家已接受条款':'按当前条款试算';
+ const hasTalk=r.turns.length>0;
+ return `<section class="hero">
+  <div class="hero-main">
+   <div class="crumb"><span class="tag">案例 ${c.no}</span><span>${c.title}</span><span class="sep">·</span><span>上海 → ${c.country}${c.destination}</span><span class="sep">·</span><span>${c.qty.toLocaleString('en-US')} ${c.unit}</span></div>
+   <h1>${c.headline}</h1>
+   <p>${c.subline}</p>
+  </div>
+  <div class="hero-side">
+   <div class="steps" aria-label="谈判进度"><b class="on"><i>1</i>读信与还盘</b><em></em><b class="${acc?'on':''}"><i>2</i>确认成交</b><em></em><b><i>3</i>复盘重谈</b></div>
+   <div class="goal-chip"><small>本单目标结余</small><strong>≥ ${money(c.goal)}</strong></div>
+   <div class="hero-links">${act('switch','切换案例','textlink')}${(r.turns.length||r.draft)?act('reset','重新开始本次谈判','textlink'):''}</div>
+  </div>
+ </section>
+ <div class="desk-grid">
+  <div class="main-col">
+   ${letterCard(c)}
+   ${hasTalk?`<section class="talk"><div class="talk-head"><span class="kicker">往来记录</span><span>第 ${count} 次谈判 · ${r.turns.length} 轮</span></div>${turnsHtml(c,r)}</section>`:''}
+   ${replyPanel(c)}
+   <div class="desk-foot">${ic('bulb',16)}<span><b>不计入本单的钱：</b>${H(c.basicInfo)}</span></div>
+  </div>
+  <aside class="ledger card" aria-label="订单账本">${ledger(c,stateTerms(),note)}</aside>
+ </div>`;
+}
+
+/* ---------- review ---------- */
+function termGrid(c,terms,compare){
+ const ch=(k)=>compare&&compare[k]!==terms[k]?' changed':'';
+ return `<div class="terms">
+  <div class="term${ch('p')}"><small>单价 / ${c.unit}</small><b><span class="amount">${money(terms.p,true)}</span></b></div>
+  <div class="term${ch('add')}"><small>定制要求</small><b>${terms.add?c.add:c.basic}</b></div>
+  <div class="term${ch('fee')}"><small>${c.id==='cup'?'运费承担':'交付时间'}</small><b>${terms.fee?c.yes:c.noFee}</b></div>
+ </div>`;
+}
+function roundCard(c,opt){
+ const {terms,bill,rec=null,virtual=false,side='left',compareTerms=null,compareBill=null}=opt,origCalc=Trade.calc(c,Trade.original(c));
+ const win=rec?!!rec.win:true;
+ const label=virtual?'原方案 · 初始条件':`ROUND ${String(roundNo(rec)).padStart(2,'0')} · ${rec.win?'成交':'未成交'}`;
+ const title=virtual?'卖方原始报价':(rec.win?(rec.from?'重谈一单':'首谈成交'):'未成交');
+ const when=rec?`${stamp(rec.end)} · 编号 ${H(rec.student)} · ${rec.turns.length} 轮`:'尚未加入买家要求 · 未计入成交记录';
+ const tone=side==='right'&&bill&&compareBill&&bill.net<compareBill.net?' r2-bad':'';
+ let result='';
+ if(bill){
+  const cls=bill.net<0?'neg':bill.net>=c.goal?'pos':'warn';
+  const g=goalStatus(bill,c);
+  result=`<div class="rresult"><small>订单结余</small><b class="${cls}">${money(bill.net)}</b><span class="badge">${g.ok?(g.label==='刚好达标'?'刚好达标':'达到目标 · 多 '+money(bill.net-c.goal)):g.label}</span></div>`;
+ }else result=`<div class="rresult"><small>本次结果</small><b class="muted">未成交</b><span class="badge">不计入结余</span></div>`;
+ let quotes='';
+ if(virtual){
+  quotes=`<div class="quotes"><div class="q"><div class="qhead"><span>卖方原始报价</span></div><p>${H(Trade.terms(c,terms))}。这是卖方收到买家新增要求前的方案，按此计算结余 ${money(bill.net)}。</p></div></div>`;
+ }else{
+  const off=finalOfferTurn(rec),tail=rec.turns.length?rec.turns.at(-1):null,qt=off||tail;
+  if(qt){
+   const idx=rec.turns.indexOf(qt),intro=qt.intro?.en?H(qt.intro.en)+' ':'',introZh=qt.intro?.zh?H(qt.intro.zh)+' ':'';
+   quotes=`<div class="quotes">
+    <div class="q"><div class="qhead"><span>${qt.intent==='offer'?'你的报价':'你的回复'}</span>${qt.intent==='offer'?`<button type="button" class="textlink" data-act="rewind:${rec.uid}:${idx}">从这句重谈</button>`:''}</div><p>${H(qt.text)}</p></div>
+    <div class="q incoming"><div class="qhead"><span>买家回复</span></div><p lang="en">${intro}${H(qt.en)}</p>${db.translation?`<p class="q-zh">${introZh}${H(qt.zh)}</p>`:''}</div>
+   </div>`;
+  }else quotes=`<div class="quotes"><div class="q"><div class="qhead"><span>本次谈判</span></div><p>没有发出报价就结束了谈判。</p></div></div>`;
+ }
+ let foot='';
+ if(!win)foot=`<b>未成交：</b>${H(rec.why||'谈判结束时没有形成双方确认的订单，不计入结余。')}`;
+ else if(virtual)foot=`<b>原方案：</b>${H(c.orig)}；单价 ${money(terms.p,true)}，结余 ${money(bill.net)}。`;
+ else{const diff=bill.net-origCalc.net;foot=`<b>较原方案：</b>${diff<0?'少':'多'} ${money(Math.abs(diff))}。按本单条款：${H(Trade.terms(c,terms))}。`}
+ const ledgerRows=bill?`<div class="ledger2">
+   <div class="lr"><span>销售额</span><strong>${money(bill.income)}</strong></div>
+   <div class="lr"><span>基础成本<em>@ ${money(c.base,true)} / ${c.unit}</em></span><strong>${money(-bill.base)}</strong></div>
+   <div class="lr"><span>${terms.add?c.add:c.basic}<em>${terms.add?`${money(c.extra,true)} / ${c.unit}`:'未包含'}</em></span><strong>${money(-bill.extra)}</strong></div>
+   <div class="lr"><span>${c.feeName}<em>${terms.fee?(c.id==='cup'?'卖方承担':'7 天加急'):(c.id==='cup'?'买方自提':'21 天常规')}</em></span><strong>${money(-bill.fee)}</strong></div>
+   <div class="lr sum"><span>订单结余</span><strong class="${bill.net<0?'neg':bill.net>0?'pos':''}">${money(bill.net)}</strong></div>
+  </div>`:`<div class="ledger2"><div class="lr sum"><span>订单结余</span><strong class="muted">未成交</strong></div></div>`;
+ return `<article class="round ${side==='right'?'r2':'r1'}${tone}">
+  <div class="rhead">
+   <div><div class="no">${label}</div><h2>${title}</h2><div class="when">${when}</div></div>
+   ${result}
+  </div>
+  ${quotes}
+  ${termGrid(c,terms,compareTerms)}
+  ${ledgerRows}
+  <div class="rfoot">${foot}</div>
+ </article>`;
+}
+function diffBand(c,leftTerms,leftBill,p,rightRec,rTerms,rBill,step,both){
+ if(!rBill){
+  return `<section class="diff"><div><div class="kicker">差在哪里</div><h2>这一次，没有成交。</h2></div><div class="under"><span><b>说明：</b>未成交的谈判不计入订单结余。可以回到任意一句重新谈，或换一个报价再试。</span></div></section>`;
+ }
+ let parts=[],under='';
+ if(both){
+  const ap=acceptOf(p),ar=acceptOf(rightRec);
+  const pSpend=ap?.spend,rSpend=ar?.spend,pOther=ap?.other,rOther=ar?.other;
+  if([pSpend,rSpend,pOther,rOther].every(Number.isFinite)){
+   const buyerDelta=rSpend-pSpend,extraDelta=rBill.extra-leftBill.extra;
+   const transP=leftBill.fee+pOther,transR=rBill.fee+rOther,saved=transP-transR;
+   parts.push({label:buyerDelta>=0?'买家多付（含自付运费）':'买家少付（含自付运费）',value:buyerDelta});
+   parts.push({label:c.id==='cup'?(saved>=0?'双方运输成本节省':'双方运输成本增加'):(saved>=0?'整单加急费节省':'整单加急费增加'),value:saved});
+   if(extraDelta!==0)parts.push({label:extraDelta>0?'定制成本增加':'定制成本减少',value:-extraDelta});
+   const sum=parts.reduce((s,x)=>s+x.value,0);
+   under=`<span><b>买家视角：</b>总支出（货款及自付运费）从 ${money(pSpend)} 变为 ${money(rSpend)}。</span><span><b>双方视角：</b>${c.id==='cup'?'运输总成本':'整单加急费'}从 ${money(transP)} 变为 ${money(transR)}；${c.add}成本从 ${money(leftBill.extra)} 变为 ${money(rBill.extra)}。${sum===step?'':'<span class="sr-note">（分项按已存四舍五入显示）</span>'}</span>`;
+  }else{
+   parts.push({label:'两轮结余变化',value:step});
+   under=`<span><b>对照口径：</b>按两轮已确认条款的完整账本逐项相减。本轮未保存买家自付运费明细，因此不拆分运输成本。</span>`;
+  }
+ }else{
+  // Right column vs. the buyer's original offer: break the gap into unit price, add-on and logistics.
+  const origT=Trade.original(c),origB=Trade.calc(c,origT);
+  const priceDelta=(rTerms.p-origT.p)*c.qty,addDelta=-(rBill.extra-origB.extra),feeDelta=-(rBill.fee-origB.fee);
+  if(priceDelta)parts.push({label:`单价 ${money(origT.p,true)} → ${money(rTerms.p,true)}`,value:priceDelta});
+  if(addDelta)parts.push({label:rTerms.add?`加上${c.add}`:`去掉${c.add}（省下）`,value:addDelta});
+  if(feeDelta)parts.push({label:rTerms.fee?(c.id==='cup'?'卖方承担整单运费':'改为 7 天加急'):(c.id==='cup'?'改由买方自提（省下运费）':'改回 21 天常规（省下加急费）'),value:feeDelta});
+  if(!parts.length||parts.reduce((s,x)=>s+x.value,0)!==step)parts.splice(0,parts.length,{label:'较原方案的差额',value:step});
+  under=`<span><b>对照口径：</b>左列按卖方原始报价计算，右列按本次确认的条款计算；每一笔都是整单影响。</span><span><b>提示：</b>${H(Trade.terms(c,rTerms))}。</span>`;
+ }
+ const good=step>0,bad=step<0;
+ const heading=good?`${money(step)} 的差额，<br>来自条款，不是运气。`:bad?`少掉的 ${money(Math.abs(step))}，<br>藏在刚才答应的条件里。`:`两次结果相同，<br>差别在条款结构。`;
+ return `<section class="diff" aria-label="差额构成">
+  <div class="diff-lead"><div class="kicker">差在哪里</div><h2>${heading}</h2></div>
+  <div class="formula">${parts.map((x,i)=>`${i?'<span class="op" aria-hidden="true">+</span>':''}<div class="part"><small>${x.label}</small><b class="${x.value<0?'down':''}">${signed(x.value)}</b></div>`).join('')}<span class="op" aria-hidden="true">=</span><div class="part total"><small>${p?'结余变化':'较原方案差额'}</small><b class="${step<0?'down':''}">${signed(step)}</b></div></div>
+  <div class="under">${under}</div>
+ </section>`;
+}
+function reviewPage(){
+ const r=getRecord(reviewId);
+ if(!r){view='records';return records()}
+ const c=CASES[r.id],others=db.records.filter(x=>x.uid!==r.uid&&x.id===r.id&&x.student===r.student&&x.win);
+ let p=null;
+ if(compareId===null||compareId===undefined){if(r.from)p=others.find(x=>x.uid===r.from)||null;if(!p){const idx=db.records.indexOf(r);p=others.find(x=>db.records.indexOf(x)>idx)||null}}
+ else if(compareId)p=others.find(x=>x.uid===compareId)||null;
+ const origTerms=Trade.original(c),origBill=Trade.calc(c,origTerms),leftTerms=p?recTerms(p):origTerms,leftBill=p?p.bill:origBill;
+ const rightTerms=recTerms(r),rightBill=r.bill,both=!!(p&&leftBill&&rightBill);
+ const step=rightBill?rightBill.net-leftBill.net:null;
+ const diffLabel=p?'两轮结余差额':'较原方案差额';
+ const stampInfo=rightBill?`<div class="diffstamp ${step<0?'neg':step>0?'pos':''}"><small>${diffLabel}</small><b>${signed(step)}</b></div>`:`<div class="diffstamp neg"><small>本次结果</small><b>未成交</b></div>`;
+ const title=both?(step>=0?'同一封信，换一种谈法。':'同一封信，为什么结果更差？'):(rightBill?'这一单，和原方案差在哪？':'这一次，没有成交。');
+ const intro=both?'对照两轮的原话、条款与账单，看看差额从哪里来。':(rightBill?'对比卖方原始报价和你的成交结果，看看哪些条款改变了结余。':'谈判没有形成双方确认的订单，不会计入结余。可以回到关键的一句重新谈。');
+ const rcLeft=roundCard(c,{terms:leftTerms,bill:leftBill,rec:p,virtual:!p,side:'left'});
+ const rcRight=roundCard(c,{terms:rightTerms,bill:rightBill,rec:r,side:'right',compareTerms:p?leftTerms:origTerms,compareBill:leftBill});
+ const selectOpts=`<option value="" ${p?'':'selected'}>卖方原始报价 · ${money(origBill.net)}</option>${others.map(x=>`<option value="${x.uid}" ${p&&p.uid===x.uid?'selected':''}>第 ${roundNo(x)} 轮 · ${stamp(x.end)} · ${money(x.bill.net)}</option>`).join('')}`;
+ return `<section class="hero review-hero">
+  <div class="hero-main"><div class="crumb"><span class="tag brick">复盘 · ${both?`第 ${roundNo(p)} → 第 ${roundNo(r)} 轮`:rightBill?'成交':'未成交'}</span><span>${c.title}</span><span class="sep">·</span><span>编号 ${H(r.student)}</span></div><h1>${title}</h1><p>${intro}</p></div>
+  <div class="hero-side">${stampInfo}</div>
+ </section>
+ <div class="review-tools">
+  <div>${act('records','← 全部记录','btn ghost')}</div>
+  <div class="right"><label class="compare-label">对照<select id="compare" data-id="${r.uid}" aria-label="对照记录">${selectOpts}</select></label>${act('export:'+r.uid,'导出本轮记录','btn','download')}</div>
  </div>
- <div class="tools"><div class="quick">${act('quick:accept','接受条件','chip','check')+act('quick:ask',c.askLabel,'chip','chat')+act('quick:alternative',c.alternativeLabel,'chip','switch')+act('manual','自主报价','chip','edit')}</div>
- <div class="editor"><textarea id="draft" rows="2" maxlength="600" aria-label="回复买家" placeholder="输入你的回复，支持中文或英文…">${H(r.draft)}</textarea>
- <div class="editfoot">${act('stop','结束谈判','plain','flag')}<span class="tip">Enter 发送，Shift + Enter 换行</span>${act('send','发送','primary send','send')}</div></div></div>
- </article></section><div class="under"><span>${ic('bulb',16)} ${H(c.basicInfo)}</span>${act('info','查看案例说明','link','book')}</div>`
+ <section class="rounds">${rcLeft}${rcRight}</section>
+ ${diffBand(c,leftTerms,leftBill,p,r,rightTerms,rightBill,step,both)}
+ <section class="after">
+  <div class="note-card"><label for="note">这一轮，你学到了什么？· 复盘笔记（自动保存）</label><textarea id="note" data-id="${r.uid}" maxlength="420" placeholder="哪一句改变了结余？下次你会先问什么？">${H(r.note||'')}</textarea><small>笔记只保存在当前浏览器；教师可在课堂视图查看匿名记录。</small></div>
+  <div class="next"><div><div class="kicker">下一步</div>${c.id==='cup'?`<h3>换一道新题：帆布袋要不要加急？</h3><p>同样先找新增成本、算清盈亏，再给买家一份可行还盘。这次不看提示。</p>`:`<h3>回到保温杯，再谈一次</h3><p>把“先问清条件、再算账”的方法用到另一笔订单里。</p>`}</div>
+   <div class="btns">${c.id==='cup'?act('quiz','开始独立练习 →','btn solid','edit'):act('desk','返回谈判台 →','btn solid','arrow')}${act('rewind:'+r.uid+':0','重谈这一单','btn','undo')}${c.id==='cup'?act('desk','返回谈判台','btn ghost'):act('switch','切换案例','btn ghost','switch')}</div>
+  </div>
+ </section>
+ <details class="fulltalk card"><summary>完整对话与逐句重谈（${r.turns.length} 轮）</summary>${r.turns.length?turnsHtml(c,r,true,r.uid):'<p class="hint">本次没有对话记录。</p>'}</details>`;
 }
-function display(scroll=true){
- root.innerHTML=top()+`<main class="frame">${view==='desk'?desk():view==='records'?records():classroom()}</main>`;
- if(scroll&&$('#stream'))$('#stream').scrollTop=$('#stream').scrollHeight;
+
+/* ---------- records / classroom ---------- */
+function records(){
+ const rows=db.records;
+ return `<section class="hero page-hero"><div class="hero-main"><div class="crumb"><span class="tag">复盘记录</span><span>保存在当前浏览器</span></div><h1>每一笔成交，<br>都留着当时的原话。</h1><p>选择一笔记录查看账单与差额；回到任意一句重谈，原记录不会被覆盖。</p></div><div class="hero-side"><div class="goal-chip"><small>累计记录</small><strong>${rows.length} 笔</strong></div></div></section>
+ ${rows.length?`<div class="list-tools"><span>共 ${rows.length} 笔 · 同一编号与案例可互相对照</span><div>${act('export','导出全部 CSV','btn','download')}${act('desk','开始新谈判','btn solid','arrow')}</div></div>
+ <div class="rec-list">${rows.map(r=>{const c=CASES[r.id],t=recTerms(r),g=r.win?goalStatus(r.bill,c):null;return `<article class="rec-card card"><div class="rec-main"><div class="rec-meta"><span class="tag dark">案例 ${c.no}</span><span>${c.title}</span>${r.from?'<span class="pill">重谈</span>':''}${r.win?'':'<span class="pill warn">未成交</span>'}</div><h3>${stamp(r.end)} · 编号 ${H(r.student)} · ${r.turns.length} 轮</h3><p>${r.win?H(Trade.terms(c,t)):H(r.why||'未成交，未计入结余。')}</p></div><div class="rec-result"><small>${r.win?'订单结余':'本次结果'}</small><b class="${r.win?(r.bill.net<0?'neg':g.ok?'pos':'warn'):'muted'}">${r.win?money(r.bill.net):'未成交'}</b><span>${r.win?g.label:'不计入结余'}</span></div><div class="rec-acts">${act('review:'+r.uid,'查看复盘','btn')}</div></article>`}).join('')}</div>`:
+ `<div class="card empty"><span class="seal big">重</span><h2>这里会保存每一次谈判</h2><p>完成一笔订单后，对照原话、条款与账单，再回到关键的一句重新谈。</p>${act('desk','开始第一轮谈判','btn solid','arrow')}</div>`}
+ <p class="hint privacy">记录只保存在当前浏览器。清除浏览数据、换设备或更换端口前，请先导出。共享设备上的匿名编号与记录彼此可见。</p>`;
 }
+function scoreRows(){return [...db.quizzes,...db.imports]}
 function termsEditor(c,t){
  return `<div class="formgrid">
- <label>单价（美元 / ${c.unit}）<input type="number" inputmode="decimal" min="0.01" max="99999.99" step=".01" id="offerprice" value="${Trade.decimal(t.p)}" required></label>
- <label>定制要求<select id="addon"><option value="1" ${t.add?'selected':''}>${c.add}</option><option value="0" ${t.add?'':'selected'}>${c.basic}</option></select></label>
- <label>${c.option}<select id="fee"><option value="1" ${t.fee?'selected':''}>${c.yes}</option><option value="0" ${t.fee?'':'selected'}>${c.noFee}</option></select></label></div>`
+  <label>单价（美元 / ${c.unit}）<input type="number" inputmode="decimal" min="0.01" max="99999.99" step=".01" id="offerprice" value="${Trade.decimal(t.p)}" required data-autofocus></label>
+  <label>定制要求<select id="addon"><option value="1" ${t.add?'selected':''}>${c.add}</option><option value="0" ${t.add?'':'selected'}>${c.basic}</option></select></label>
+  <label>${c.option}<select id="fee"><option value="1" ${t.fee?'selected':''}>${c.yes}</option><option value="0" ${t.fee?'':'selected'}>${c.noFee}</option></select></label>
+ </div>`;
 }
 function readTerms(){
  const p=Trade.price($('#offerprice').value);
  if(p===null){$('#offerprice').focus();throw Error('请输入正数单价，最多两位小数。')}
  return {p,add:$('#addon').value==='1',fee:$('#fee').value==='1'};
 }
-async function api(name,data){
- const res=await fetch('/api/'+name,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(24000)}:{cache:'no-store'});
- const r=await res.json();if(!res.ok)throw Error(r.error||'本机服务请求失败');return r
+function previewCalc(){
+ const box=$('#calcpreview');if(!box)return;
+ const c=cse();let t;try{t=readTerms()}catch{box.innerHTML='<span class="hint">输入有效单价后显示试算。</span>';return}
+ const bill=Trade.calc(c,t),g=goalStatus(bill,c);
+ box.innerHTML=`<span>按当前表单：销售额 ${money(bill.income)} · 总支出 ${money(bill.cost)}</span><b class="${bill.net<0?'neg':g.ok?'pos':'warn'}">结余 ${money(bill.net)}</b><em>${g.ok?'达到目标':'未达目标'}${g.ok&&g.label!=='刚好达标'?' · '+g.label:''}</em>`;
 }
+function openOfferModal(manual){
+ const c=cse();editState={manual};
+ if(manual){
+  open('自主报价',`<p class="hint">选好三项条款，系统会按整数美分核算并生成一条正式报价。买家同意后仍需你确认才会成交。</p>${termsEditor(c,baselineTerms())}<div class="calc-preview" id="calcpreview" aria-live="polite"></div>`,act('close','取消','btn')+act('post','发送报价','btn solid','send'),true);
+ }else{
+  if(!pending||pending.type!=='offer')return;
+  open('修改识别条款',`<p class="hint">修改后不会立即发送；保存后回到确认卡，再点“确认发送报价”。</p><blockquote>${H(pending.text)}</blockquote>${termsEditor(c,pending.terms)}<div class="calc-preview" id="calcpreview" aria-live="polite"></div>`,act('close','取消','btn')+act('post','保存条款','btn solid','check'),true);
+ }
+ previewCalc();
+}
+function quiz(){
+ const c=CASES.bag;
+ open('独立练习 · 帆布袋要不要加急？',`<p class="hint">请独立作答，建议用时 5 分钟。所有金额均为美元，允许用计算器。共 10 分：照单全收 7 分，还盘方案 3 分。</p>
+  <div class="case-brief"><p>2,000 个帆布袋，初始报价每个 $6.40，基础成本 $5.40，含普通包装和 21 天交付。加印每个另付 $0.45，改成 7 天交货整单加收 $1,300。卖方目标结余至少 $800。</p><blockquote>${c.zh}</blockquote></div>
+  <h4>一、照单全收会怎样？（7 分）</h4>
+  <div class="formgrid">${[['extra','整单加印费'],['fee','整单加急费'],['income','销售额'],['cost','总支出'],['net','订单结余（可填负数）']].map(([id,s])=>`<label>${s}<input id="q${id}" type="number" step="0.01" placeholder="美元"></label>`).join('')}</div>
+  <h4>二、你的还盘方案（3 分）</h4>
+  <p class="hint">下面三条是你可以向买家提出的条款；在右侧/下方写出回复，并算出新方案结余。</p>
+  ${termsEditor(c,Trade.start(c))}
+  <div class="formgrid two"><label>回复买家<textarea id="qmsg" placeholder="写出你准备给买家的回复" maxlength="420"></textarea></label><label>新方案结余<input type="number" id="qresult" step=".01" placeholder="美元"></label></div>`,act('close','取消','btn')+act('grade','提交答卷','btn solid','check'),true);
+}
+function grade(){
+ const a={terms:readTerms(),message:$('#qmsg').value.trim(),student:db.student,uid:uid(),end:now()};
+ for(const k of ['extra','fee','income','cost','net','result']){
+  const input=$('#q'+k);
+  if(input.value===''||!Number.isFinite(input.valueAsNumber)||Math.abs(input.valueAsNumber)>99999999||!input.checkValidity()){input.focus();throw Error('请补齐各项金额，最多两位小数。')}
+  a[k]=Math.round(input.valueAsNumber*100);
+ }
+ if(!a.message){$('#qmsg').focus();throw Error('请写出给买家的回复。')}
+ a.points=Trade.score(CASES.bag,a);db.quizzes.unshift(a);save();display();answer(a);
+}
+function answer(a){
+ const c=CASES.bag,bill=Trade.calc(c,Trade.start(c)),alt=Trade.calc(c,a.terms);
+ const fields=[['extra','整单加印费',a.extra===bill.extra,2],['fee','整单加急费',a.fee===bill.fee,2],['income','销售额',a.income===bill.income,1],['cost','总支出',a.cost===bill.cost,1],['net','订单结余',a.net===bill.net,1]];
+ const termsOk=!!(a.terms.add&&alt.net>=c.goal&&alt.income<=1380000),resultOk=a.result===alt.net,hasMsg=!!a.message.trim();
+ const clauseText=!a.terms.add?`所选条款没有保留“${c.add}”，不满足买家的必要条件。`:alt.income>1380000?`所选条款的买方总支出为 ${money(alt.income)}，超过 $13,800 的预算。`:alt.net<c.goal?`所选条款的结余为 ${money(alt.net)}，没有达到目标 ${money(c.goal)}。`:`按所选条款（${H(Trade.terms(c,a.terms))}）计算，结余为 ${money(alt.net)}，符合双方约束。`;
+ const fillText=resultOk?`你填写的结余 ${money(a.result)} 与按条款计算的结果一致。`:`你填写的结余为 ${money(a.result)}，与按所选条款计算的 ${money(alt.net)} 不一致，因此“算对新方案结余”这一项不得分。`;
+ open('独立练习 · 答卷',`<div class="result ${a.points>=8?'good':a.points>=5?'mid':'bad'}"><div><small>规则初评</small><b>${a.points} / 10</b></div><div class="result-meta">${H(a.student)}<br>${stamp(a.end)}<br>教师须复核文字与条款是否一致</div></div>
+  <h4>照单全收（7 分）</h4>
+  <div class="answer-rows">${fields.map(([k,s,ok,pt])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><strong>${money(a[k])}</strong><small>${ok?'✓ 正确':'✗ 应为 '+money(bill[k])}</small></div>`).join('')}</div>
+  <h4>还盘方案（3 分）</h4>
+  <blockquote class="quoted">${H(a.message)}</blockquote>
+  <div class="terms readonly">${termGrid(c,a.terms)}</div>
+  <div class="answer-rows">${[['写出了回复',hasMsg,1,'不得分'],['算对新方案结余',resultOk,1,resultOk?'正确':'应为 '+money(alt.net)],['所选条款满足双方约束',termsOk,1,'未满足']].map(([s,ok,pt,note])=>`<div class="ansrow ${ok?'ok':'bad'}"><span>${s}<em>${pt} 分</em></span><small>${ok?'✓ 得分':'✗ '+note}</small></div>`).join('')}</div>
+  <div class="feedback ${termsOk?'good':'warn'}"><b>约束核对：</b>${clauseText}<br><b>填写核对：</b>${fillText}</div>
+  <p class="hint">评分只反映结构化的数字与条款；文字表达是否与表单一致，请教师复核。答卷保存在当前浏览器，可在“课堂工具”中导出。</p>`,act('close','完成','btn solid'));
+}
+function classroom(){
+ const rows=scoreRows(),sum=rows.reduce((s,a)=>s+a.points,0),mine=db.quizzes.filter(x=>x.student===db.student);
+ return `<section class="hero page-hero"><div class="hero-main"><div class="crumb"><span class="tag">课堂工具</span><span>当前匿名编号 ${H(db.student)}</span></div><h1>换一道题，<br>还找得到那两项成本吗？</h1><p>独立练习用于检验迁移：不看提示，找出新增成本，算清盈亏，再给买家一份可行还盘。</p></div><div class="hero-side"><div class="hero-links">${act('student','更换匿名编号','textlink','user')}</div></div></section>
+ <div class="lesson-grid">
+  <article class="card panel lesson"><div class="eyebrow">独立练习　/　约 5 分钟</div><h2>帆布袋要不要加急？</h2><p>2,000 个帆布袋，买家要求维持原价、加印标志、7 天交货，但说 21 天也能接受。找出两笔额外成本，算清照单全收的盈亏，再给出一份可行还盘。</p><div class="meta-list"><span>共 10 分：照单全收 7 分 · 还盘 3 分</span><span>提交后立即显示逐项核对</span></div>${act('quiz','开始独立练习 →','btn solid','edit')}</article>
+  <article class="card panel lesson"><div class="eyebrow">收集匿名答卷</div><h2>导出与合并</h2><p>每位同学导出自己的答卷 JSON，老师在自己的设备上多选导入。不会自动上传或联网同步；重复编号会自动跳过。</p><div class="actions">${act('share','导出我的答卷','btn','download')}${act('import','导入答卷','btn','upload')}</div><input id="files" type="file" accept=".json" multiple hidden><small class="muted-note">当前编号已有 ${mine.length} 份答卷；同一学生的多次练习分别统计。</small></article>
+ </div>
+ <article class="card panel roster"><div class="paneltitle"><h3>答卷汇总</h3>${rows.length?act('grades','导出成绩 CSV','btn','download'):''}</div>
+  <div class="stats"><div>参与编号<b>${new Set(rows.map(a=>a.student)).size}</b></div><div>答卷数<b>${rows.length}</b></div><div>平均初评分<b>${rows.length?(sum/rows.length).toFixed(1):'—'}</b></div><div>首单结余算对<b>${rows.length?rows.filter(a=>a.net===-20000).length+' / '+rows.length:'—'}</b></div></div>
+  ${rows.length?`<div class="ans-list">${rows.map(a=>`<div class="ans-card"><div><b>${H(a.student)}</b><span>${stamp(a.end)}</span><span>${db.imports.includes(a)?'已导入':'本机提交'}</span></div><strong class="${a.points>=8?'pos':a.points>=5?'warn':'neg'}">${a.points} / 10</strong>${act('ans:'+a.uid,'查看答卷','btn')}</div>`).join('')}</div>`:`<div class="roster-empty"><p>还没有答卷。完成独立练习后，答卷会自动出现在这里；也可以导入同学导出的 JSON 文件。</p></div>`}
+  <p class="hint">初评只核算输入字段与条款，不判断还盘文字是否与条款一致，需教师复核。共享设备上的记录与编号彼此可见。</p></article>
+ <div class="class-foot">${act('export','导出谈判记录 CSV','btn ghost','download')}${act('clear','清除本机记录','btn ghost')}</div>`;
+}
+
+/* ---------- data actions ---------- */
 function packet(t,text){
  const history=db.run.turns.slice(-2).flatMap(x=>[x.text,(x.intro?.zh||'')+x.zh]);
  return {id:cse().id,t,text,history};
 }
-function offer(text,result,manual=false){
- const c=cse();pending={text,...result,manual};
- open(manual?'自主报价':'确认回复条款',`<p class="hint">${manual?'选好条件后，系统会生成一条明确的报价。':(result.via||'本地规则')+' 已提取以下条款。请核对，修改后以表单为准。'}</p>
- ${text?`<blockquote>${H(text)}</blockquote>`:''}
- ${termsEditor(c,result.terms)}
- <p class="hint">本次仅核对 ${c.qty.toLocaleString('en-US')} ${c.unit}的订单。买家同意后，你仍可以继续谈。</p>`,
- (manual?'':act('asChat','仅作沟通','plain'))+act('close','返回','secondary')+act('post','发送报价','primary','send'),true)
-}
 async function reply(text,intent,t){
- const c=cse();let res;
+ const c=cse(),tt=t||baselineTerms();let res;
  if(LOCAL_LIMITS){
-  const v=intent==='offer'?Trade.judge(c,t,LOCAL_LIMITS[c.id]):{kind:intent};
-  res={...v,...Trade.reply(c,v.kind,t),via:'规则'};
+  const v=intent==='offer'?Trade.judge(c,tt,LOCAL_LIMITS[c.id]):{kind:intent};
+  res={...v,...Trade.reply(c,v.kind,tt),via:'规则'};
   if(cloud&&aiOn)try{
-   const r=await cloud.call('respond',{...packet(t,text),intent});
+   const r=await cloud.call('respond',{...packet(tt,text),intent});
    if(r.kind!==v.kind||!r.intro?.zh||!r.intro?.en)throw Error('买家回复未通过条款核对。');
    res.intro={zh:String(r.intro.zh),en:String(r.intro.en)};res.via='DeepSeek';
    if(!cloud.usage.remaining){disableCloud();toast('今日 AI 额度已用完，后续使用规则模式。')}
-  }catch(e){useRules(e.message)}
- }else res=await api('respond',{...packet(t,text),intent});
- db.run.turns.push({time:now(),text,t,intent,...res});db.run.draft='';save();close();display();
- if(res.fallback)toast('本轮使用规则回复，模型未能生成有效内容。');
+  }catch(e){res.fallback=true;useRules(e.message)}
+ }else res=await api('respond',{...packet(tt,text),intent});
+ db.run.turns.push({time:now(),text,intent,...res,t:{...tt}});
+ db.run.accept=computeAccept(c,db.run.turns);
+ db.run.draft='';pending=null;save();close();display(false);
+ $('.turn:last-child .turn-in')?.scrollIntoView({block:'start'});
+ if(res.fallback)toast('模型暂不可用或已达调用上限，本轮买家回复由规则兜底。');
 }
 async function send(){
- const text=$('#draft').value.trim();if(!text){toast('先输入回复，或点击快捷回复。');$('#draft').focus();return}
- const c=cse(),t=baseline();let res;
- if(aiOn)try{
-  const r=cloud?await cloud.call('scan',packet(t,text)):await api('scan',packet(t,text));
-  if(!Trade.check(r.terms)||!['ask','chat','offer','stop'].includes(r.intent))throw Error('无法核对回复。');
-  res=r;
- }catch(e){if(cloud)useRules(e.message);else toast('已回退到本地识别。'+e.message)}
- if(!res)res=Trade.interpret(c,text,t);
- if(res.intent==='stop')return stopDialog();
- if(res.intent==='offer')return offer(text,res);
- if(res.warn&&!aiOn&&res.intent==='chat'&&/单价|金额/.test(res.warn)){toast(res.warn);return offer(text,res)}
- await reply(text,res.intent,t);
+ const el=$('#draft'),text=el.value.trim();
+ if(!text){toast('先输入你的回复，或点“自主报价”。');el.focus();return}
+ const c=cse(),prev=baselineTerms();let res,via='规则';
+ const checked=Trade.interpret(c,text,prev);
+ if(aiOn&&!checked.blocked&&!checked.outOfScope){
+  try{const r=cloud?await cloud.call('scan',packet(prev,text)):await api('scan',packet(prev,text));
+   if(!['offer','chat','ask','stop','outOfScope'].includes(r.intent)||(r.intent==='offer'&&!Trade.check(r.terms)))throw Error('云端条款无效。');
+   res=r;via=r.fallback?'规则回退':'DeepSeek';if(r.fallback)toast('模型繁忙或达到调用上限，本轮改由规则识别。')}
+  catch(e){if(cloud)useRules(e.message);else toast('模型连接失败，已回退到本地规则识别。'+e.message);res=checked;via='规则回退'}
+ }else res=checked;
+ db.run.draft=text;save();
+ if(res.intent==='outOfScope'||res.outOfScope){pending={type:'block',subtype:'outOfScope',text,warn:res.warn||'这句话包含题设外条件。',via};display();return}
+ if(res.intent==='stop'){pending=null;stopDialog();return}
+ if(res.intent==='offer'){pending={type:'offer',text,terms:res.terms,via,warn:res.warn||'',confidence:res.confidence||'high',needsConfirm:!!res.needsConfirm};display();return}
+ if(res.intent==='chat'&&res.needsConfirm){pending={type:'block',subtype:'clarify',text,warn:res.warn||'没有识别出明确报价。',via};display();return}
+ pending=null;await reply(text,res.intent==='ask'?'ask':'chat',prev);
 }
 function deal(){
- const t=last();if(t?.kind!=='ok')return;
- open('确认这笔订单？',`<p class="hint">以下是双方同意的最终条款。确认后生成结算单，你可以从任意一轮重新谈。</p>
- ${row(cse().item,cse().qty.toLocaleString('en-US')+cse().unit)}${row('单价',money(t.t.p,true))}${row('定制要求',t.t.add?cse().add:cse().basic)}${row(cse().option,t.t.fee?cse().yes:cse().noFee)}${row('合同金额',money(t.t.p*cse().qty))}`,
- act('close','继续商谈','secondary')+act('complete','确认并结算','primary','check'))
+ const c=cse(),acc=acceptOf(db.run);if(!acc)return;
+ open('确认这笔订单？',`<p class="hint">以下是双方同意并接受的最终条款。确认后生成结算单，你可以从任意一轮重新谈。</p>
+ <div class="confirm-box"><div class="confirm-row"><span>商品</span><b>${c.item} · ${c.qty.toLocaleString('en-US')} ${c.unit}</b></div><div class="confirm-row"><span>单价</span><b>${money(acc.t.p,true)} / ${c.unit}</b></div><div class="confirm-row"><span>定制要求</span><b>${acc.t.add?c.add:c.basic}</b></div><div class="confirm-row"><span>${c.id==='cup'?'运费承担':'交付时间'}</span><b>${acc.t.fee?c.yes:c.noFee}</b></div><div class="confirm-row total"><span>合同金额</span><b>${money(acc.t.p*c.qty)}</b></div></div>`,
+ act('close','继续商谈','btn')+act('complete','确认并结算','btn solid','check'));
 }
 function stopDialog(){
- open('结束本次谈判？','<p>将保留原有对话，并标记为未成交。未成交的报价不会计入实际结余。</p><label>放弃原因（可选）<textarea id="why" maxlength="240" placeholder="例如，无法兼顾买家的交期和目标结余。"></textarea></label>',act('close','继续商谈','secondary')+act('end','记录为未成交','primary'))
+ open('结束本次谈判？','<p>将保留原有对话，并标记为未成交。未成交的报价不会计入实际结余。</p><label>放弃原因（可选）<textarea id="why" maxlength="240" placeholder="例如，无法兼顾买家的交期和目标结余。"></textarea></label>',act('close','继续商谈','btn')+act('end','记录为未成交','btn danger'));
 }
-const getRecord=id=>db.records.find(r=>r.uid===id);
 function complete(win){
- if(win&&last()?.kind!=='ok')return;
- const r={...db.run,student:db.student,win,uid:uid(),end:now(),note:'',why:$('#why')?.value.trim()||'',draft:''};
- r.t=last()?.t||Trade.start(cse());r.bill=win?Trade.calc(cse(),r.t):null;
- db.records.unshift(r);db.run=fresh(r.id);save();close();view='records';display();review(r.uid);
-}
-const delta=n=>(n>0?'+':'')+money(n);
-function comparison(r,p){
- const c=CASES[r.id],x=p?p.bill:Trade.calc(c,Trade.original(c)),y=r.bill;
- if(!x||!y)return '<p class="hint">有一轮未成交，只对比条款，不计算两次成交差额。</p>';
- const step=y.net-x.net;
- const before=p?p.turns.at(-1).spend:undefined,after=r.turns.at(-1).spend;
- let explain='';
- if(before!==undefined&&after!==undefined&&c.id==='cup'){
-  const gain=before-after+step;
-  explain=`<p class="insight">买家总支出从 ${money(before)} 变为 ${money(after)}（货款及自付运费）。${gain===0?'运输总成本没有变化。':'双方运输总成本'+(gain>0?'减少 ':'增加 ')+money(Math.abs(gain))+'。'}卖方结余变化为 ${delta(step)}。</p>`
- }
- return `<div class="breakdown"><table><thead><tr><th>收支项目</th><th>${p?'对照成交':'原报价'}</th><th>本次成交</th><th>对结余影响</th></tr></thead><tbody>
- ${[['income','销售额'],['base','基础成本'],['extra',c.add],['fee',c.feeName],['net','订单结余']].map(([k,n])=>{let a=(y[k]-x[k])*(k==='net'||k==='income'?1:-1);return `<tr><td>${n}</td><td>${money(x[k])}</td><td>${money(y[k])}</td><td class="${a<0?'red':a>0?'teal':''}">${delta(a)}</td></tr>`}).join('')}</tbody></table></div>${explain}`
-}
-function review(id,compare){
- const r=getRecord(id);if(!r)return;const c=CASES[r.id],index=db.records.indexOf(r);
- const others=db.records.filter(x=>x.uid!==id&&x.id===r.id&&x.student===r.student&&x.win);
- const p=compare!==undefined?others.find(x=>x.uid===compare):others.find(x=>x.uid===r.from)||others.find(x=>db.records.indexOf(x)>index);
- const b=r.bill;
- open('订单复盘',`<div class="infobar">${c.title}　${stamp(r.end)}　${r.student}</div>
- <div class="result ${!b?'neutral':b.net<c.goal?'loss':''}"><div><small>${b?'本单结余':'本次结果'}</small><b>${b?money(b.net):'未成交'}</b></div><div>${b?(b.net>=c.goal?'已达到目标':'距离目标还差 '+money(c.goal-b.net)):'未计入业绩'}<br><small>目标结余 ${money(c.goal)}</small></div></div>
- ${b?`<div class="comphead"><h3>收支对比</h3><select aria-label="对照订单" id="compare" data-id="${id}"><option value="">对比原始报价</option>${others.map(x=>`<option value="${x.uid}" ${x===p?'selected':''}>对比 ${stamp(x.end)} · ${money(x.bill.net)}</option>`).join('')}</select></div>
- ${comparison(r,p)}
- <p class="hint">按本次条款，保本单价为 ${money(b.min,true)}，达到目标需至少 ${money(b.target,true)} / ${c.unit}。试算不代表买家会接受。</p>
- <h3>最终承诺</h3><blockquote>${H(r.turns.at(-1).text)}<br><b>${H(Trade.terms(c,r.t))}</b></blockquote>`:
- `<p class="insight">${H(r.why||'你结束了这次谈判。可回到之前的消息尝试新的条件。')}</p>`}
- <details id="detail"><summary>完整对话与逐句重谈（${r.turns.length} 轮）</summary><div class="transcript">${turns(c,r,true,id)}</div></details>
- <label class="reflection">复盘笔记<textarea id="note" data-id="${id}" maxlength="420" placeholder="哪一句改变了结余？下次你会先问什么？（自动保存）">${H(r.note)}</textarea></label>`,
- act('export:'+id,'导出记录','plain','download')+act('close','查看历史','secondary')+act('rewind:'+id+':0','重谈一单','primary','undo'),true)
+ if(win&&!acceptOf(db.run))return;
+ const c=cse(),acc=win?acceptOf(db.run):null;
+ const r={...db.run,student:db.student,win:!!win,uid:uid(),end:now(),note:'',why:$('#why')?.value.trim()||'',draft:''};
+ r.t=acc?{...acc.t}:(Trade.check(last()?.t)?last().t:Trade.start(c));
+ r.accept=acc;
+ r.bill=win?Trade.calc(c,r.t):null;
+ db.records.unshift(r);db.run=fresh(r.id);pending=null;save();close();view='review';reviewId=r.uid;compareId=null;display();window.scrollTo(0,0);
 }
 function rewind(id,i,confirmed=false){
  const r=getRecord(id);if(!r)return;
  if(!confirmed&&(db.run.turns.length||db.run.draft))return askReplace('force:'+id+':'+i);
- db.student=r.student;db.run=fresh(r.id,r.turns.slice(0,Number(i)),r.uid);
- view='desk';save();close();display();toast('已保留原记录，换一种方式回复买家吧。');$('#draft').focus({preventScroll:true})
-}
-function records(){
- return `<div class="titleline"><h1>复盘记录</h1>${db.records.length?act('export','导出全部','secondary','download'):''}</div>
- <article class="card panel">${!db.records.length?`<div class="empty">${ic('history',40)}<h2>这里会保存每一次谈判</h2><p>完成一笔订单后，对照成本明细，回到关键的一句重新谈。</p>${act('desk','开始谈判','primary','arrow')}</div>`:
- `<div class="paneltitle"><h3>本机谈判记录（${db.records.length}）</h3><span>选择一笔订单，查看费用与当时的原话。</span></div>
- ${db.records.map(r=>`<div class="record"><div><h3>${CASES[r.id].title}<small>${r.from?'重谈':'首谈'}</small></h3><p>${stamp(r.end)}　${r.student}　${r.turns.length} 轮</p></div><div class="recterms">${r.win?H(Trade.terms(CASES[r.id],r.t)):'未确认订单'}</div><b class="${r.win?(r.bill.net<0?'red':'teal'):''}">${r.win?money(r.bill.net):'未成交'}</b>${act('review:'+r.uid,'查看复盘','secondary')}</div>`).join('')}`}</article>
- <p class="hint">记录仅保存在当前浏览器。清除浏览数据或更换设备前，请先导出。</p>`
+ const turns=r.turns.slice(0,Number(i));
+ db.student=r.student;db.run=fresh(r.id,turns,r.uid);db.run.accept=computeAccept(CASES[r.id],turns);
+ pending=null;view='desk';save();close();display();window.scrollTo(0,0);toast('已保留原记录，换一种方式回复买家吧。');setTimeout(()=>$('#draft')?.focus({preventScroll:true}),0);
 }
 function switcher(){
- open('选择谈判案例',`<div class="cases">${Object.values(CASES).map(c=>`<button class="case" data-act="case:${c.id}"><div>${art(c,c.id)}</div><strong>${c.no}　${c.title}</strong><p>${c.id==='cup'?'包装与运费分摊':'定制与加急交付'}　·　目标 ${money(c.goal)}</p></button>`).join('')}</div><p class="hint">参与课堂测验的同学，请先完成“课堂工具”里的独立练习，再打开案例 02。</p>`,'',true)
+ open('选择谈判案例',`<div class="cases">${Object.values(CASES).map(c=>`<button type="button" class="case ${c.id===cse().id?'current':''}" data-act="case:${c.id}"><span class="case-no">CASE ${c.no}</span><strong>${c.title}</strong><p>${c.item} · ${c.qty.toLocaleString('en-US')} ${c.unit} · 目标结余 ${money(c.goal)}</p><small>${c.id==='cup'?'读懂礼盒与运费条件':'加印与加急交期'}</small></button>`).join('')}</div><p class="hint">参与课堂测验的同学，请先完成“课堂工具”里的独立练习，再打开案例 02。</p>`,'',true);
 }
-function askReplace(a){open('替换当前谈判？','<p>尚未结束的对话和草稿会被丢弃。已结算的历史记录将继续保留。</p>',act('close','返回','secondary')+act(a,'确认替换','primary'))}
+function askReplace(a){open('替换当前谈判？','<p>尚未结束的对话和草稿会被丢弃。已结算的历史记录会继续保留。</p>',act('close','返回','btn')+act(a,'确认替换','btn solid'))}
 function newRun(id,force=false){
- if(!force&&(db.run.turns.length||db.run.draft))return askReplace('new:'+id);
- db.run=fresh(id);view='desk';save();close();display();
+ if(!force&&db.run.id!==id&&(db.run.turns.length||db.run.draft))return askReplace('new:'+id);
+ if(!force&&db.run.id===id&&(db.run.turns.length||db.run.draft))return askReplace('new:'+id);
+ db.run=fresh(id);pending=null;view='desk';save();close();display();window.scrollTo(0,0);
 }
 function info(){
- const c=cse();open('案例说明',`<h3>${c.item}　${c.spec}</h3>
- <p>你是上海出口商。买家为 ${c.company}，原方案为${c.orig}。每${c.unit}基础成本 ${money(c.base,true)}，${c.included}。</p>
- <p>订单结余 = 销售额 − 基础成本 − 定制增量 − 卖方额外费用。目标是至少保留 ${money(c.goal)}，同时拿到买家的明确同意。</p><p>${c.basicInfo}</p>
- <p class="hint">公司与人物均为虚构。案例仅供模拟教学。</p>`,act('close','知道了','primary'))
+ const c=cse();open('条款背景',`<h3>${c.item} · ${c.spec}</h3><p>你是上海出口商。买家为 ${c.company}，原方案为${c.orig}。每${c.unit}基础成本 ${money(c.base,true)}，${c.included}。</p><p>订单结余 = 销售额 − 基础成本 − 定制增量 − 卖方额外费用。目标是至少保留 ${money(c.goal)}，同时拿到买家的明确同意。</p><p>${c.basicInfo}</p><p class="hint">公司与人物均为虚构。案例仅供模拟教学；本次只计算首单。</p>`,act('close','知道了','btn solid'));
 }
 function setup(){
  if(cloud){
@@ -503,80 +1413,51 @@ function setup(){
    '<div class="cloudnote"><b>已启用 '+H(model)+'</b><span>今日全班剩余 '+cloud.usage.remaining+' / '+cloud.usage.daily+' 次调用</span></div><p>每轮通常使用 1 到 2 次调用。额度在北京时间零点恢复。关闭 AI 后，本次谈判和历史记录都会保留。</p>':
    '<div class="cloudnote"><b>用自己的话还盘</b><span>试试“礼盒可以保留，贵方能安排提货吗？”</span></div><label>课堂体验码<input type="password" id="access" placeholder="向组织者领取 TR- 开头的体验码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="83"></label><p class="hint">体验码只在当前页面生效，刷新即清除。请勿填写 DeepSeek 密钥。没有体验码也可以继续练习。</p>';
   return open('DeepSeek 模拟买家',body+'<p class="hint">开启后，模拟订单、本轮输入和最近两轮对话会发给 DeepSeek。请使用虚构信息。成交与结余由系统按确认条款核算。</p><div role="alert" id="status"></div>',
-   act('close',aiOn?'继续谈判':'使用规则模式','secondary')+act(aiOn?'leaveAI':'joinAI',aiOn?'关闭 AI':'开启 AI 买家','primary'))
+   act('close',aiOn?'继续谈判':'使用规则模式','btn')+act(aiOn?'leaveAI':'joinAI',aiOn?'关闭 AI':'开启 AI 买家','btn solid'))
  }
- if(LOCAL_LIMITS)return open('离线演示版','<p>当前使用本地规则理解常见报价与问句，不调用大模型。你可以点击“自主报价”直接核对条件。</p><p>需要 DeepSeek 时，请解压完整项目，双击“启动本机版.cmd”，在打开的本机网页右上角点击“离线模式”连接。</p><p class="hint">离线文件与本机网页的记录分开保存，可从课堂工具导出结果。</p>',act('close','继续离线使用','primary'));
- open('DeepSeek 设置',`<p>模型负责理解回复与生成买家措辞，数字和成交条件由程序核算。调用会将当前模拟案例与最近的对话发给 DeepSeek，按你的账户用量计费。请勿输入真实客户信息。</p>
- ${aiOn?`<div class="insight">已启用 ${H(model)}，关闭服务后不保留手动填写的密钥。</div>`:`<label>DeepSeek API Key<input type="password" id="secret" autocomplete="off" placeholder="仅在本机填写"></label><p class="hint">密钥仅在本机服务内存中使用。连接会发送一次短测试请求。你可以随时断开。</p>`}<div role="alert" id="status"></div>`,
- act('close','返回','secondary')+act(aiOn?'off':'connect',aiOn?'断开连接':'测试并连接','primary','key'))
+ if(LOCAL_LIMITS)return open('离线演练版','<p>当前打开的是单文件离线包，只使用本地规则理解常见报价与问句，不调用大模型。</p><p>它适合断网演示、课后练习与教师分发。要体验在线 AI，请打开部署后的线上地址；需要在本机连接 DeepSeek 时，请解压完整项目并运行 <code>node server.js</code>，再在右上角填写自己的 Key。</p><p class="hint">离线包包含买家判断规则，不适合作为正式考试。离线文件与本机/线上记录分开保存。</p>',act('close','继续使用','btn solid'));
+ if(aiMode==='cloud'){
+  return open('线上 AI 模式',aiOn?`<div class="insight">已启用 DeepSeek（${H(model)}）。模型负责理解自由表达与生成买家措辞；买家预算、成交判断、账本与评分由程序按规则计算。</div><p>密钥只保存在服务端环境变量，不会下发到浏览器。低置信或题设外条件会被确认卡拦截；模型异常或达到调用上限时自动回退到规则，并在页面上标明。</p>`:`<div class="insight warn">线上服务尚未配置模型密钥。当前买家由规则回复，系统仍可正常练习。</div><p>管理员请在服务端设置 <code>DEEPSEEK_API_KEY</code>（可选：<code>TR_MAX_CALLS</code> 限制单个服务实例的累计调用次数；多实例部署时不是全站硬上限），重启或重新部署后生效。</p>`,act('close','知道了','btn solid'));
+ }
+ open('DeepSeek 设置',`<p>模型负责理解回复与生成买家措辞，数字和成交条件由程序核算。调用会将当前模拟案例与最近几轮对话发给 DeepSeek，按你的账户用量计费。请勿输入真实客户信息。</p>
+ ${aiOn?`<div class="insight">已启用 ${H(model)}，密钥仅保存在本机服务内存中。关闭服务或断开后不再保留。</div>`:`<label>DeepSeek API Key<input type="password" id="secret" autocomplete="off" placeholder="仅在本机填写"></label><p class="hint">密钥仅在本机服务内存中使用；连接会发送一次短测试请求。没有 Key 时可继续使用规则模式或“自主报价”。</p>`}<div role="alert" id="status" class="red"></div>`,act('close','返回','btn')+act(aiOn?'off':'connect',aiOn?'断开连接':'测试并连接','btn solid','key'));
 }
 function help(){
- open('如何完成一次谈判',`<div class="guide"><h3>1　看成本，问条件</h3><p>你是出口商，目标写在订单资料里。可以直接输入问题，也可以选快捷回复，再点击发送。</p>
- <h3>2　核对条款，确认成交</h3><p>识别为报价时，核对单价、定制和交付条件。若识别有误可以改表单、仅作沟通或用自主报价。买家接受后仍须你确认，才会结算。</p>
- <h3>3　对照结果，重谈一句</h3><p>复盘页可查看收支、写笔记、从某句重谈。原记录不变。同一编号和案例下可对比多次结果。</p>
- <h3>4　换一道题独立判断</h3><p>“课堂工具”里有帆布袋测验和匿名记录导出。编号与记录仅保存在本浏览器，单机试用不适合正式考试。</p>
- <p class="hint">${aiOn?'当前已启用 DeepSeek。':'当前为离线规则模式，可识别常见中英文措辞，复杂条件请用自主报价。'}</p></div>`,act('close','知道了','primary'))
+ open('如何完成一次谈判',`<div class="guide"><h3>1　读信，核对条件</h3><p>你是出口商，目标写在页面右上与订单账本里。左侧是买家来信：每个新增条件都会对应账本里的一行成本。可以直接输入自然语言，也可以用“自主报价”。</p>
+ <h3>2　先核对，再发送</h3><p>系统把回复识别为报价后，会先给出三条款确认卡：单价、定制、运费/交期，以及预计结余。修改或确认后才会发送。识别没有把握、或出现题设外条件时，系统不会静默发送。</p>
+ <h3>3　买家接受后，确认成交</h3><p>买家回复“可以接受”后，仍需你点“确认成交”才生成结算单；接受状态会一直保留，后面再问问题也不会丢。未获接受的提议不能结算。</p>
+ <h3>4　复盘，从那一句重谈</h3><p>复盘页并排对照两轮原话、条款与账单。可以写笔记、导出记录，或从关键一句重谈；旧记录不会被覆盖。</p>
+ <h3>5　换一道题独立判断</h3><p>“课堂工具”里是帆布袋独立练习与匿名答卷导出。共享设备上的记录彼此可见，练习记录保存在本浏览器；正式使用请先导出，再由教师复核。</p>
+ <p class="hint">${cloud?(aiOn?'当前已启用云端 DeepSeek。':'当前使用规则，凭课堂体验码可开启 AI 买家。'):LOCAL_LIMITS?'当前为离线规则版。':aiMode==='cloud'?(aiOn?'当前已启用线上 DeepSeek。':'当前线上服务未配置模型密钥，使用规则回复。'):(aiOn?'当前本机已连接 DeepSeek。':'当前为本机规则模式，可点右上角填写 Key。')}低置信时系统会请你确认，而不是替你做决定。</p></div>`,act('close','知道了','btn solid'));
 }
-function quiz(){
- const c=CASES.bag;
- open('独立练习 · 帆布袋要不要加急？',`<p class="hint">请独立作答，建议用时 5 分钟。所有金额均为美元，允许用计算器。</p>
- <p>2,000 个帆布袋，初始报价每个 $6.40，基础成本 $5.40，含普通包装和 21 天交付。加印每个另付 $0.45，改成 7 天交货整单加收 $1,300。卖方目标结余至少 $800。</p>
- <blockquote>${c.zh}</blockquote>
- <h4>照单全收会怎样？（7 分）</h4>
- <div class="formgrid">${[['extra','整单加印费'],['fee','加急费'],['income','销售额'],['cost','总支出'],['net','订单结余（可填负数）']].map(([id,s])=>`<label>${s}<input id="q${id}" type="number" step="0.01" placeholder="美元"></label>`).join('')}</div>
- <h4>你的还盘方案（3 分）</h4>${termsEditor(c,Trade.start(c))}
- <label>回复买家<textarea id="qmsg" placeholder="写出你准备给买家的回复" maxlength="420"></textarea></label>
- <label>新方案结余<input type="number" id="qresult" step=".01" placeholder="美元"></label>`,act('close','取消','secondary')+act('grade','提交答卷','primary','check'),true);
+function hints(){
+ const c=cse();
+ open('需要提示？',`<p class="hint">提示分两级：先看问题，仍卡住再展开参考表达。主动看提示不扣分，但先试着自己判断。</p>
+ <details class="hintbox" open><summary>第一级 · 先想一步</summary><ul>${c.hints1.map(x=>`<li>${x}</li>`).join('')}</ul></details>
+ <details class="hintbox"><summary>第二级 · 参考表达（会填入输入框，不会自动发送）</summary><p class="hint">点击后会填入回复框，你仍可以修改并核对条款后再发送。</p><div class="hint-acts">${c.hints2.map(x=>act('hintfill:'+x.key,x.label,'btn')).join('')}</div></details>`,act('close','返回自己写','btn solid'));
 }
-function grade(){
- const a={terms:readTerms(),message:$('#qmsg').value.trim(),student:db.student,uid:uid(),end:now()};
- for(let k of ['extra','fee','income','cost','net','result']){
-  const input=$('#q'+k);
-  if(input.value===''||!Number.isFinite(input.valueAsNumber)||Math.abs(input.valueAsNumber)>99999999||!input.checkValidity()){input.focus();throw Error('请补齐各项金额，最多两位小数。')}
-  a[k]=Math.round(input.valueAsNumber*100);
- }
- if(!a.message)throw Error('请写出给买家的回复。');
- a.points=Trade.score(CASES.bag,a);db.quizzes.unshift(a);save();display();answer(a)
+function studentDialog(){
+ open('更换匿名编号',`<label>仅用字母、数字、下划线或短横线（2 至 16 位）<input id="studentcode" maxlength="16" value="${H(db.student)}" data-autofocus></label><p>新编号从空白谈判开始。当前未结束的对话和草稿将被替换，已完成的记录保留。</p>`,act('close','取消','btn')+act('setstudent','开始新练习','btn solid'));
 }
-function answer(a){
- const c=CASES.bag, bill=Trade.calc(c,Trade.start(c)),alt=Trade.calc(c,a.terms);
- open('独立练习 · 答卷',`<div class="result"><div><small>规则初评</small><b>${a.points} / 10</b></div><div>${a.student}<br>${stamp(a.end)}</div></div>
- ${[['extra','加印费'],['fee','加急费'],['income','销售额'],['cost','总支出'],['net','结余']].map(([k,s])=>row(s,money(a[k])+(a[k]===bill[k]?'　✓':'　应为 '+money(bill[k])),a[k]===bill[k]?'':'red')).join('')}
- <blockquote>${H(a.message)}<br>${H(Trade.terms(c,a.terms))}</blockquote>
- <p>你填写的结余为 ${money(a.result)}，按所选条款计算为 ${money(alt.net)}。${!a.terms.add?'买家要求保留标志。':alt.income>1380000?'超过了买方总预算。':alt.net<c.goal?'没有达到卖方目标。':'符合双方约束。'}</p>
- <p class="hint">两项额外费用各 2 分，销售额、支出和结余各 1 分。还盘有回复、算对新结余、满足双方约束各 1 分。请老师复核文字与条款是否一致。</p>`,act('close','完成','primary'))
-}
-const scoreRows=()=>[...db.quizzes,...db.imports];
-function classroom(){
- const rows=scoreRows(),sum=rows.reduce((s,a)=>s+a.points,0);
- return `<div class="titleline"><h1>课堂工具</h1>${act('student','编号 '+db.student,'secondary','user')}</div><div class="lesson grid2">
- <article class="card panel"><div class="eyebrow">独立练习　/　5 分钟</div><h2>帆布袋要不要加急？</h2>
- <p>换一笔新订单，不看复盘提示。找出两笔额外成本，算清盈亏，再给买家一份可行的还盘。</p>${act('quiz','开始独立练习','primary','edit')}</article>
- <article class="card panel"><div class="eyebrow">本机课堂记录</div><h2>收集匿名答卷</h2>
- <p>每位同学导出答卷文件，老师可在自己的设备上合并。不会自动上传或联网同步。</p><div class="actions">${act('share','导出答卷','secondary','download')+act('import','导入答卷','secondary','upload')}</div><input id="files" type="file" accept=".json" multiple hidden></article></div>
- <article class="card panel roster"><div class="paneltitle"><h3>答卷汇总</h3>${rows.length?act('grades','导出成绩 CSV','secondary','download'):''}</div>
- <div class="stats"><div>参与编号<b>${new Set(rows.map(a=>a.student)).size}</b></div><div>答卷数<b>${rows.length}</b></div><div>平均初评分<b>${rows.length?(sum/rows.length).toFixed(1):'—'}</b></div><div>首单结余算对<b>${rows.length?rows.filter(a=>a.net===-20000).length+' / '+rows.length:'—'}</b></div></div>
- ${rows.map(a=>`<div class="record"><b>${a.student}</b><span>${stamp(a.end)}</span><span>${db.imports.includes(a)?'已导入':'本机提交'}</span><b class="teal">${a.points} / 10</b>${act('ans:'+a.uid,'查看答卷','secondary')}</div>`).join('')}
- <p class="hint">按答卷计分，重复练习分别统计。使用虚构信息即可。换人试用前更换编号，同一浏览器里的历史记录彼此可见。</p></article>
- <div class="under">${act('export','导出谈判 CSV','link','download')+act('clear','清除本机记录','plain')}</div>`
-}
+
+/* ---------- export / import ---------- */
 function download(file,txt,type){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function csv(file,rows){
  if(rows.length===1)throw Error('暂无可导出的记录。');
  const quote=x=>{let v=String(x??'');if(typeof x==='string'&&/^\s*[=\-+@]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'};
- download(file+'.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+ download(file+'.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
 function exportDeals(id){
- const rows=[['匿名编号','谈判编号','源记录','时间','案例','状态','最终单价 USD','销售额 USD','支出 USD','结余 USD','买家支出 USD','轮次','学生原文','核对条款','买家回复','模式','放弃原因','复盘笔记']];
+ const rows=[['匿名编号','谈判编号','源记录','时间','案例','状态','最终单价 USD','销售额 USD','支出 USD','结余 USD','买家支出 USD','轮次','学生原文','核对条款','买家回复','模式','回退标识','放弃原因','复盘笔记']];
  db.records.filter(r=>!id||r.uid===id).forEach(r=>(r.turns.length?r.turns:[null]).forEach((t,i)=>{
- rows.push([r.student,r.uid,r.from,r.end,CASES[r.id].title,r.win?'成交':'未成交',...([r.t.p,r.bill?.income,r.bill?.cost,r.bill?.net,r.turns.at(-1)?.spend].map(n=>r.win?n/100:'')),t?i+1:0,t?.text,t?.intent==='offer'?Trade.terms(CASES[r.id],t.t):'',(t?.intro?.zh||'')+(t?.zh||''),t?.via,r.why,r.note])
- }));csv('重谈一单-谈判记录',rows)
+  rows.push([r.student,r.uid,r.from,r.end,CASES[r.id].title,r.win?'成交':'未成交',...([r.t.p,r.bill?.income,r.bill?.cost,r.bill?.net,acceptOf(r)?.spend].map(n=>r.win&&Number.isFinite(n)?n/100:'')),t?i+1:0,t?.text,t?.intent==='offer'?Trade.terms(CASES[r.id],t.t):'',(t?.intro?.zh||'')+(t?.zh||''),t?.via,t?.fallback?'规则兜底':'',r.why,r.note]);
+ }));
+ csv('重谈一单-谈判记录',rows);
 }
 async function collect(files){
- let added=0,skipped=0;
- const ids=new Set(scoreRows().map(x=>x.uid));
+ let added=0,skipped=0;const ids=new Set(scoreRows().map(x=>x.uid));
  for(const f of files)try{
   if(f.size>2000000)throw Error();
   const data=JSON.parse(await f.text());
@@ -586,13 +1467,20 @@ async function collect(files){
    a.points=Trade.score(CASES.bag,a);db.imports.push(a);ids.add(a.uid);added++;
   }
  }catch{skipped++}
- save();display();toast('导入 '+added+' 份，跳过重复或无效项 '+skipped+' 个。')
+ save();display();toast('导入 '+added+' 份，跳过重复或无效项 '+skipped+' 个。');
 }
+
+/* ---------- actions ---------- */
 async function action(key){
  const [a,p,q]=key.split(':');
  switch(a){
-  case 'desk':case 'records':case 'class':view=a;display();window.scrollTo(0,0);return;
+  case 'desk':view='desk';pending=pending||null;display();window.scrollTo(0,0);return;
+  case 'records':view='records';display();window.scrollTo(0,0);return;
+  case 'class':view='class';display();window.scrollTo(0,0);return;
   case 'setup':return setup();
+  case 'help':return help();
+  case 'hint':return hints();
+  case 'hintfill':{const c=cse();if(!Object.hasOwn(c,p))return;pending=null;db.run.draft=c[p];save();close();display();$('#draft')?.focus({preventScroll:true});return}
   case 'joinAI':{
    if(!cloud||aiOn||!$('#access'))return;
    const field=$('#access'),status=$('#status');
@@ -608,72 +1496,78 @@ async function action(key){
   case 'connect':{
    const sec=$('#secret'),s=$('#status');if(!sec.value.trim())throw Error('请在本机输入密钥。');
    s.textContent='正在测试连接…';
-   try{const res=await api('setup',{key:sec.value});aiOn=res.enabled;model=res.model;close();display();toast('已连接 DeepSeek。')}catch(e){s.textContent='连接失败。'+e.message}
+   try{const r=await api('setup',{key:sec.value});aiOn=!!r.enabled;model=r.model;close();display();toast('已连接 DeepSeek。')}
+   catch(e){s.textContent='连接失败。'+e.message}
    finally{sec.value=''}return;
   }
-  case 'off':await api('off',{});aiOn=false;close();display();return;
+  case 'off':await api('off',{});aiOn=false;close();display();toast('已断开模型，继续使用规则模式。');return;
   case 'close':return close();
-  case 'info':return info();case 'help':return help();
+  case 'info':return info();
   case 'switch':return switcher();
   case 'case':if(cse().id===p){close();return}return newRun(p);
   case 'new':return newRun(p,true);
-  case 'reset':if(!db.run.turns.length&&!db.run.draft)return toast('已经是新一轮谈判。');return newRun(cse().id);
-  case 'quick':$('#draft').value=db.run.draft=cse()[p];save();$('#draft').focus({preventScroll:true});return;
-  case 'translate':{
-   db.translation=!db.translation;save();display(false);
-   if(modal.open){const id=$('#compare')?.dataset.id||$('#note')?.dataset.id;const val=$('#compare')?.value;if(id){review(id,val);$('#detail').open=true;$('#detail').scrollIntoView()}}return
-  }
-  case 'manual':return offer('',{terms:baseline()},true);
+  case 'reset':if(!db.run.turns.length&&!db.run.draft)return toast('已经是新一轮谈判。');return newRun(cse().id,false);
+  case 'translate':db.translation=!db.translation;save();display(false);return;
+  case 'manual':return openOfferModal(true);
+  case 'editpending':return openOfferModal(false);
+  case 'cancelpending':pending=null;display(false);$('#reply')?.scrollIntoView({block:'center'});$('#draft')?.focus({preventScroll:true});return;
   case 'send':return send();
+  case 'sendpending':{if(!pending||pending.type!=='offer')return;const x=pending;return reply(x.text,'offer',x.terms)}
+  case 'asChat':{if(!pending)return;const x=pending;return reply(x.text,'chat',baselineTerms())}
   case 'post':{
-    const t=readTerms(),c=cse(),changed=Trade.terms(c,t)!==Trade.terms(c,pending.terms);
-    const text=pending.manual?'我方报价：'+Trade.terms(c,t)+'。':pending.text+(changed?'\n核对后以此为准：'+Trade.terms(c,t):'');
-    return reply(text,'offer',t)
+   const c=cse(),t=readTerms(),manual=!!editState?.manual;
+   if(manual){close();pending=null;return reply('我方报价：'+Trade.terms(c,t)+'。','offer',t)}
+   if(!pending||pending.type!=='offer')return;
+   const changed=Trade.terms(c,t)!==Trade.terms(c,pending.terms);
+   if(changed)pending.text=pending.text+'\n（核对后条款：'+Trade.terms(c,t)+'）';
+   pending.terms=t;pending.edited=true;pending.via='人工核对';pending.confidence='high';pending.needsConfirm=false;pending.warn='';
+   close();display();toast('条款已更新，请确认后再发送。');return;
   }
-  case 'asChat':return reply(pending.text,'chat',baseline());
   case 'deal':return deal();
-  case 'stop':return stopDialog();case 'end':return complete(false);
+  case 'stop':return stopDialog();
+  case 'end':return complete(false);
   case 'complete':return complete(true);
-  case 'review':return review(p);
+  case 'review':view='review';reviewId=p;compareId=q!==undefined&&q!==''?q:(q===''?'':null);display();window.scrollTo(0,0);return;
   case 'rewind':case 'force':return rewind(p,q,a==='force');
   case 'export':return exportDeals(p);
-  case 'quiz':return quiz();case 'grade':return grade();case 'ans':return answer(scoreRows().find(x=>x.uid===p));
-  case 'student':return open('更换匿名编号',`<label>仅用字母、数字、下划线或短横线（2 至 16 位）<input id="studentcode" maxlength="16" value="${anon()}"></label><p>新编号从空白谈判开始。当前未结束的对话和草稿将被替换，已完成的记录保留。</p>`,act('close','取消','secondary')+act('setstudent','开始新练习','primary'));
+  case 'quiz':return quiz();
+  case 'grade':return grade();
+  case 'ans':{const a=scoreRows().find(x=>x.uid===p);if(a)return answer(a);return}
+  case 'student':return studentDialog();
   case 'setstudent':{
-    const v=$('#studentcode').value.trim();if(!/^[a-z0-9_-]{2,16}$/i.test(v))throw Error('请按要求输入匿名编号。');
-    db.student=v;newRun('cup',true);return;
+   const v=$('#studentcode').value.trim();if(!/^[a-z0-9_-]{2,16}$/i.test(v))throw Error('请按要求输入匿名编号。');
+   db.student=v;newRun('cup',true);return;
   }
-  case 'share':{const answers=db.quizzes.filter(x=>x.student===db.student);
-   if(!answers.length)throw Error('当前编号还没有已提交的答卷。');
-   return download('重谈一单-'+db.student+'.json',JSON.stringify({format:'TradeReplay-1',answers}),'application/json')}
+  case 'share':{const answers=db.quizzes.filter(x=>x.student===db.student);if(!answers.length)throw Error('当前编号还没有已提交的答卷。');return download('重谈一单-'+db.student+'.json',JSON.stringify({format:'TradeReplay-1',answers}),'application/json')}
   case 'import':return $('#files').click();
   case 'grades':return csv('重谈一单-答卷汇总',[['编号','时间','初评分','加印费','加急费','销售额','总支出','订单结余','还盘','新结余','回复'],...scoreRows().map(a=>[a.student,a.end,a.points,a.extra/100,a.fee/100,a.income/100,a.cost/100,a.net/100,Trade.terms(CASES.bag,a.terms),a.result/100,a.message])]);
-  case 'clear':return open('确认清除本机记录？','<p>本浏览器保存的谈判、笔记、答卷和导入记录均会被清除，无法恢复。请先导出需要的资料。</p>',act('close','取消','secondary')+act('wipe','确认清除','danger'));
-  case 'wipe':db=initial();save();close();display();toast('已清除本机记录。');return;
+  case 'clear':return open('确认清除本机记录？','<p>本浏览器保存的谈判、笔记、答卷和导入记录均会被清除，无法恢复。请先导出需要的资料。</p>',act('close','取消','btn')+act('wipe','确认清除','btn danger'));
+  case 'wipe':db=initial();pending=null;save();close();view='desk';display();toast('已清除本机记录。');return;
  }
 }
 async function execute(k,b){
  if(busy)return;busy=true;
- const el=b||document.querySelector('[data-act="send"]');const old=el?.innerHTML;
- const loading=['send','post','asChat','connect','joinAI'].includes(k);
- if(loading&&el){el.disabled=true;el.textContent=k==='send'?'处理中…':'请稍候…';if($('#draft'))$('#draft').readOnly=true}
- try{await action(k)}catch(e){const msg=e.message.includes('fetch')?'本机服务未连接，请重新启动。':e.message;toast(msg);if(modal.open){let x=$('#msgalert');if(!x){x=document.createElement('p');x.id='msgalert';x.className='red';$('.dialogbody').appendChild(x)}x.textContent=msg}}
+ const el=b||document.querySelector(`[data-act="${k}"]`);const old=el?.innerHTML;
+ const loading=['send','post','sendpending','asChat','connect','joinAI'].includes(k);
+ if(loading&&el){el.disabled=true;el.textContent=k==='send'||k==='sendpending'?'处理中…':'请稍候…';if($('#draft'))$('#draft').readOnly=true}
+ try{await action(k)}catch(e){const msg=String(e.message||'').includes('fetch')?'服务未连接，请检查网络或重新启动本机服务。':e.message;toast(msg);if(modal.open){let x=$('#msgalert');if(!x){x=document.createElement('p');x.id='msgalert';x.className='form-error';$('.dialogbody')?.appendChild(x)}x.textContent=msg}}
  finally{busy=false;if(loading&&el&&el.isConnected){el.disabled=false;el.innerHTML=old}if($('#draft'))$('#draft').readOnly=false}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)execute(b.dataset.act,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(modal.open&&!modal.contains(b)&&b.tagName==='A')e.preventDefault();execute(b.dataset.act,b)}});
 document.addEventListener('input',e=>{
  if(e.target.id==='draft'){db.run.draft=e.target.value;save()}
- if(e.target.id==='note'){getRecord(e.target.dataset.id).note=e.target.value;save()}
+ if(e.target.id==='note'){const r=getRecord(e.target.dataset.id);if(r){r.note=e.target.value;save()}}
+ if(['offerprice','addon','fee'].includes(e.target.id))previewCalc();
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='compare')review(e.target.dataset.id,e.target.value);
- if(e.target.id==='files')collect(e.target.files)
+ if(e.target.id==='compare'){compareId=e.target.value||'';display(false)}
+ if(e.target.id==='files')collect(e.target.files);
 });
-document.addEventListener('keydown',e=>{
- if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();execute('send')}
-});
-modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();else modal.innerHTML=''});
+document.addEventListener('keydown',e=>{if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();execute('send')}});
+modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();else{modal.innerHTML='';editState=null}});
 display();
-if(!LOCAL_LIMITS)api('status').then(x=>{aiOn=x.enabled;model=x.model;if(aiOn)display()}).catch(()=>toast('请检查本机服务。'));
+if(!LOCAL_LIMITS)api('status').then(x=>{aiOn=!!x.enabled;aiMode=x.mode||'local';model=x.model||'';display(false)}).catch(()=>{});
 
-})();</script></body></html>
+})();</script>
+</body>
+</html>

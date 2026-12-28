@@ -1,0 +1,14 @@
+{
+  "name": "tradereplay-api",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "TR_DAILY_LIMIT": "300", "TR_MINUTE_LIMIT": "30" },
+  "durable_objects": {
+    "bindings": [{ "name": "CLASS_QUOTA", "class_name": "ClassQuota" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ClassQuota"] }]
+}

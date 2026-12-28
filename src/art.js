@@ -18,64 +18,6 @@ const paths={
  bulb:'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Zm1 3h4',
  plus:'M12 4v16M4 12h16',edit:'m4 16 13-13 4 4L8 20l-5 1 1-5Zm10-10 4 4',eye:'M2 12Q12-4 22 12 12 28 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
  key:'M14 3a6 6 0 1 1-1 11L6 21H3v-4l6-6a6 6 0 0 1 5-8Zm2 4v1',
- flag:'M5 22V4q4-3 8-1t7 0v11q-4 2-7 0t-8 1',
+ flag:'M5 22V4q4-3 8-1t7 0v11q-4 2-7 0t-8 1'
 };
-function ic(k,size=18){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`}
-const logo='<svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#086a61"/><path d="M8 20a12 12 0 0 1 21-7l2-4v10h-10l4-3a7 7 0 0 0-12 4Z" fill="white"/><path d="M32 21a12 12 0 0 1-21 6l-2 4V21h10l-4 3a7 7 0 0 0 12-3Z" fill="#8be6c3"/></svg>';
-function portrait(c){
- const female=c.id==='cup';
- return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true">
- <rect width="80" height="80" fill="${female?'#f7dcb8':'#c5dfed'}"/>
- ${female?'<path d="M13 70C16 54 12 13 34 9Q62 2 65 39L70 68Z" fill="#66372e"/><path d="M17 54Q9 12 39 8Q54 8 58 18Q31 10 17 54" fill="#98583d"/>':''}
- <path d="M6 81Q7 66 31 60h18Q73 65 74 81" fill="${female?'#245967':'#2e4a73'}"/>
- <path d="M32 48h16l2 14-10 12-10-12Z" fill="#eb9c70"/>
- <path d="M21 32Q22 14 40 14T59 32L56 46Q52 59 40 59T24 46Z" fill="#ffcb9d"/>
- <path d="M22 34q-6-6-4 4t6 5m34-9q6-6 4 4t-6 5" fill="#ffc397"/>
- <path d="${female?'M18 37Q16 11 38 10Q60 8 61 35Q52 35 43 19Q37 30 18 37':'M19 33Q13 7 37 10Q54 9 60 5Q67 18 59 33L54 24Q30 25 27 21L22 35Z'}" fill="${female?'#713c30':'#312a30'}"/>
- <path d="M27 32q4-2 8 0m10 0q5-2 8 0" stroke="#6c3d29" fill="none" stroke-width="2" stroke-linecap="round"/>
- <ellipse cx="31" cy="37" rx="1.7" ry="2.2" fill="#29232b"/><ellipse cx="49" cy="37" rx="1.7" ry="2.2" fill="#29232b"/>
- <path d="m40 38-2 5 4 1" stroke="#d58862" fill="none"/><path d="M33 47q7 3 14 0-6 10-14 0" fill="#a44c3e"/><path d="M35 48h10q-5 3-10 0" fill="white"/>
- <path d="M30 59l10 14-10-2-6-8ZM50 59 40 73l10-2 6-8Z" fill="#fff5e7"/>
- </svg>`
-}
-function art(c,prefix='v'){
- const cup=c.id==='cup';
- let skyline='',containers='',waves='';
- for(let i=0;i<34;i++){const h=(i*83)%36+7;skyline+=`<path d="M${i*16-5} 151v-${h}h14v${h}" fill="${i%3?'#99c9c9':'#b6d9d4'}"/>`}
- for(let j=0;j<3;j++)for(let i=0;i<(j===2?4:6);i++){
- const x=19+30*i,y=151-14*j;
- containers+=`<g transform="translate(${x} ${y})"><rect width="29" height="13" rx="1" fill="${['#ee8148','#faf1d3','#42767a','#cb573b','#448d91'][(j*3+i)%5]}"/><path d="M4 2v9m4-9v9m4-9v9m4-9v9m4-9v9m4-9v9" stroke="#183f52" stroke-opacity=".22" stroke-width="2"/></g>`
- }
- for(let i=0;i<48;i++)waves+=`<rect x="${i*83%480}" y="${177+i*31%55}" width="${i*21%53+4}" height="2" rx="1" opacity="${i%2?.33:.66}" fill="#e4ffff"/>`;
- return `<svg viewBox="0 0 480 230" preserveAspectRatio="xMidYMid slice" class="scene" aria-hidden="true"><defs>
- <linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#9ddedc"/><stop offset="1" stop-color="#f4f6dc"/></linearGradient>
- <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#5baaaa"/><stop offset="1" stop-color="#a0d9cb"/></linearGradient>
- <linearGradient id="steel"><stop stop-color="#38545b"/><stop offset=".18" stop-color="#dfefed"/><stop offset=".32" stop-color="#faf9dc"/><stop offset=".65" stop-color="#8198a2"/><stop offset=".9" stop-color="#365359"/><stop offset="1" stop-color="#acc8c3"/></linearGradient>
- <linearGradient id="paint"><stop stop-color="#275f60"/><stop offset=".1" stop-color="#388f87"/><stop offset=".28" stop-color="#62b5a7"/><stop offset=".54" stop-color="#32867d"/><stop offset=".8" stop-color="#175754"/><stop offset=".95" stop-color="#174848"/><stop offset="1" stop-color="#347471"/></linearGradient>
- <linearGradient id="lid"><stop stop-color="#0b292e"/><stop offset=".29" stop-color="#365659"/><stop offset=".8" stop-color="#132a2d"/><stop offset="1" stop-color="#0e2229"/></linearGradient>
- <linearGradient id="canvas"><stop stop-color="#e2c6a0"/><stop offset=".26" stop-color="#ffeed0"/><stop offset=".6" stop-color="#f3dfbf"/><stop offset=".95" stop-color="#d1ae81"/></linearGradient>
- </defs>
- <rect width="480" height="230" fill="url(#sky)"/><circle cx="145" cy="80" r="41" fill="#fee7ab"/><circle cx="145" cy="80" r="34" fill="#ffc56e"/>
- <path fill="#fffef3" opacity=".84" d="M-10 69q15-18 33-9 16-20 32-5 23-5 26 9h26q12 0 15 6H-10M167 93q7-12 34-10 18-26 42 0 26-4 36 10Zm190-38q17-16 29-10 11-21 31-6 30-8 54 16Z"/>
- <path d="M0 138Q27 90 53 99L99 124 163 110 204 128 273 84 332 103 422 90 480 130V172H0" fill="#97cdc7" opacity=".6"/>${skyline}
- <g fill="none" stroke="#559999" stroke-width="4" stroke-linejoin="round"><path d="M198 163l25-67v65m-38-66h102l-64-36v36l29 68m-54-68 25-36m33 37v26M11 139l21-58h65L30 55v80M5 81h27V55M80 81v21"/></g>
- <g stroke="#2c565b" opacity=".96" fill="none" stroke-width="2" stroke-linecap="round"><path d="M58 34q6-1 10 4 3-7 10-8m87 0q5-1 8 3 2-6 8-6m5 16q3-1 5 2 3-5 7-5"/></g>
- <path fill="url(#sea)" d="M0 150H480V230H0Z"/>${containers}
- <path d="M1 142h34v-14h-5v-13h28v12h-4v32H1Z" fill="#f6f2d7"/><path d="M32 118h23v4H32Zm10-14h2v12h-2Z" fill="#21525a"/>
- <path d="M0 155h169l14-9h58l-30 34H17Z" fill="#1c4857"/><path d="M13 173h204l-6 8H17Z" fill="#ca6144"/>
- <path d="M200 153h22m-28 7h17" stroke="#fff3c1" stroke-width="2"/>${waves}
- <path d="m144 230 131-50h205v50" fill="#dbac79"/><path d="M176 226h304m-248-26h248m-223-12h223m-170-7-88 49m135-49-29 49m92-49 21 49" stroke="#986238" stroke-width="2" opacity=".5"/>
- <path d="m389 129 40-12 68 16-52 14Z" fill="#f6cb86"/><path d="M389 129l56 13v66l-56-14Z" fill="#d79a62"/><path d="M445 142l52-10v63l-52 13" fill="#ae714b"/><path d="m411 134 38-12 14 3-37 13v19l-15-4Z" fill="#ffe0a6"/><path d="m392 179 34 8v-16l-34-7" fill="#fff2d7"/>
- <ellipse cx="330" cy="204" rx="103" ry="10" fill="#674930" opacity=".27"/>
- ${cup?`<g transform="rotate(6 324 124)">
- <path d="M287 58Q246 49 262 25T300 37" fill="none" stroke="#18383a" stroke-width="10"/>
- <rect x="283" y="23" width="78" height="38" rx="9" fill="url(#lid)"/><ellipse cx="322" cy="26" rx="36" ry="4" fill="#3c5657"/>
- <path d="M287 52q33 5 70 0v18h-70" fill="url(#steel)"/>
- <path d="M286 61q36 5 72 0c1 13 11 11 11 29v101q-1 17-47 17t-47-17V90c0-18 10-16 11-29" fill="url(#paint)"/>
- <path d="M275 188q44 11 94 0v8q-1 10-47 10t-47-10Z" fill="url(#steel)"/>
- <path d="M285 83q0-6 11-15m-12 22v83" stroke="#d6ffeb" stroke-width="4" stroke-linecap="round" opacity=".27"/>
- <path d="M302 134l16-23 8 12 6-8 13 19Zm-3 5q10-4 21 0t21-1" fill="none" stroke="#d3f0df" stroke-width="2.5" stroke-linejoin="round"/>
- </g>`:`<g transform="rotate(-6 319 129)"><path d="M289 116V60c0-60 62-60 62 0v56" fill="none" stroke="#a68256" stroke-width="14"/><path d="M277 116V60c0-60 62-60 62 0v56" fill="none" stroke="#edce9e" stroke-width="13"/>
- <path d="M231 79h166l-10 116-26 15H245Z" fill="url(#canvas)"/><path d="M372 79h25l-10 116-26 15Z" fill="#bd976c"/><path d="M235 93h135M247 197h114" fill="none" stroke="#ac8152" stroke-dasharray="3"/><circle cx="304" cy="147" r="29" fill="#16796d"/><path d="M280 155q15-22 27-7t22-10" stroke="#f3dfbf" stroke-width="5" fill="none"/></g>`}
- </svg>`.replace(/id="(\w+)"/g,'id="'+prefix+'$1"').replace(/url\(#/g,'url(#'+prefix);
-}
+function ic(k,size=18){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.help}"/></svg>`}
