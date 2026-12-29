@@ -6,7 +6,7 @@ function createShift(Trade,c){
  const start=()=>({stage:'mail',run:newRun(),lines:[],test:{attempts:[],level:0,fields:{}}});
  const facts=events=>{
   const types=new Set(events.map(e=>e.type)), offers=events.filter(e=>e.type==='offer');
-  return {box:types.has('box'),pickup:types.has('pickup')||types.has('cost'),cost:types.has('cost'),future:types.has('future'),
+  return {box:types.has('box'),pickup:types.has('terms')||types.has('pickup')||types.has('cost'),cost:types.has('cost'),future:types.has('future'),
    help:events.reduce((m,e)=>Math.max(m,e.help||0),0),offers:offers.length,last:offers.at(-1)};
  };
  function parse(text,events){
@@ -18,6 +18,8 @@ function createShift(Trade,c){
   const freight=/承运|发货|取货|货代|运费|自提|货运|物流|运输|提货|收货|运送|上门|配送|快递|freight|forwarder|ship|carrier|pick.{0,12}up|collect|deliver|transport/.test(s);
   const cost=/多少|几[块美]|怎么算|多少美金|价格|费用|收费|成本|多少钱|报价|多贵|费用|运价|开销|cost|rate|how much|price|charge|(\d+.{0,3}(美元|元|usd))/.test(s);
   const future=/下季|下个季|追加|复购|再订|加单|追单|后续|长期|下批|5,?000|future|repeat|next quarter|again|reorder/.test(s);
+  if(!unit&&question&&/风险|运输责任|交接|in transit|who bears/.test(s))return {type:'terms'};
+  if(!unit&&question&&/预算|最多能批|budget/.test(s))return {type:'budget'};
   if(!unit&&(question||/货代|物流|运费|自提|提货|freight|transport|pick.?up/.test(s)&&cost&&!/\d/.test(s))&&trade.intent!=='outOfScope'&&!/原价|同意|成交|我们报价|we offer/.test(s)){
    if(future&&!freight)return {type:'future'};
    if(!freight&&facts(events).pickup&&/多少|收费|费用|how much/.test(s)&&!/礼盒|包装|预算|上限|单价|budget/.test(s))return {type:'cost'};
@@ -45,19 +47,26 @@ function createShift(Trade,c){
  function voice(kind,t,n,spend){
   const cold=n===2?'请尽快敲定。':n>=3?'这是最后一次议价。':'';
   if(kind!=='ok'){
-   const note=kind==='missing'?'必须保留礼盒。':n===1?'总支出超出了我能批准的范围，能调整一下方案吗？':'总支出仍无法批准。';
+   const note=kind==='missing'?'宣传照都拍完了，礼盒真的不能拿掉。':n===1?'我把运费也算进去了。这个总额我批不了。能不能再想个办法？':'还是超了。';
    return n===3?note+'今天先谈到这里。':cold+note;
   }
-  if(!t.fee&&spend===B.spend)return cold+'可以，已经用尽我能批准的额度。下季度追加采购还得重新评估。';
-  if(!t.fee&&spend<B.spend)return cold+'可以。这样总支出少了些，谢谢你替我们考虑运输费用。后续采购还要看销量。';
-  return cold+'这个包运价可以接受。我们先确认这批，后续订单另议。';
+  if(!t.fee&&spend===B.spend)return cold+'好吧，刚好用完我能批的额度。先走这批，下季度的事得重新评估。';
+  if(!t.fee&&spend<B.spend)return cold+'这样总额就少了。车我来叫，你把工厂地址发给我吧。先签这一千只。';
+  return cold+'好，你们送到仓库。礼盒别漏了，我把这一千只的单子发你签字。';
  }
  function quote(run,suggestion,result,intro=''){
   const n=facts(run.events).offers+1;
   if(n>3)throw Error('本轮议价已经结束。');
   const {t,text,estimate,trial}=suggestion;
   const spend=t.p*c.qty+(t.fee?0:pack);
-  const event={type:'offer',text,t:{...t},estimate,trial,kind:result.kind,reply:(n===1?intro:'')+voice(result.kind,t,n,spend)};
+  const previous=facts(run.events).last;
+  let words=voice(result.kind,t,n,spend);
+  if(previous?.kind==='ok'&&result.kind==='ok'&&previous.t.p===t.p&&previous.t.fee===t.fee){
+   words='这就是刚刚那一版呀。要是条件不改，直接签字就行。';
+  }else if(previous?.kind==='ok'&&result.kind==='over'){
+   words=n===3?'改到这个价我没法报了。今天到这儿吧。':'刚才那份我都准备签了。这一版超出我能批的范围了。';
+  }
+  const event={type:'offer',text,t:{...t},estimate,trial,kind:result.kind,reply:(n===1?intro:'')+words};
   run.events.push(event);run.pending=null;run.draft='';
   run.accepted=result.kind==='ok'?{t:{...t},spend,text}:null;
   return event;

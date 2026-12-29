@@ -13,89 +13,128 @@ function createShiftUI(){
  const next=(target='',scroll=true)=>{
   close();save();display(scroll);
   if(target)$(target)?.scrollIntoView({block:'nearest'});
+  else if(scroll&&matchMedia('(max-width:800px)').matches)$('.hs-head')?.scrollIntoView({block:'start'});
  };
  const risk='本单约定在工厂交接。买方提货后自行安排运输，承担此后的运费和途中风险。装货和清关还需另行约定。';
- const pause='Olivia 已暂停议价。这条时间线不能再报价。';
- const weights='订单结余 30%　客户满意度 25%　主动核实 25%　复盘解释 20%';
+
+ const story=harborStory(S,Trade), weights='结余 30 分　客户感受 25 分　核实信息 25 分　复盘 20 分';
+ const hintText=n=>n===1?'我有两张名片，一张是咱们车队的。另一张，你得跟她要。':'你可以问她：“如果让你们的货代来提货，整票要花多少钱？”';
  const clock=i=>'09:'+String(i).padStart(2,'0');
- const label=(s,i)=>`<span class="sh-label">${ic(i,16)}${s}</span>`;
- const titles={bill:'一张刚盖好章的结算单',manager:'经理叫住了你',power:'只有你还记得这五分钟',test:'同一批货，运费变了',done:'第一单，归档'};
  const timelines=g=>g.lines.map((x,i)=>`<div class="sh-row"><span>第 ${i+1} 条时间线 · ${x.deal?money(x.bill.net):'未成交'}${i?'':' · 首次锁定'}</span>${link('history:'+i,'看记录','file')}</div>`).join('');
+ const choice=(key,text,icon='arrow',aux='')=>btn(key,`${ic(icon,20)}<span>${H(text)}${aux?`<small>${H(aux)}</small>`:''}</span>${ic('right',17)}`,'hs-choice');
+ const heading=(k,t)=>`<div class="hs-cap">${k}</div><h2>${t}</h2>`;
+ const tools=(...items)=>`<div class="hs-tools">${items.join('')}</div>`;
+ const actions=(...items)=>`<div class="hs-actions">${items.join('')}</div>`;
+ const quotes=(s,who='你')=>`<div class="hs-quote"><b>${who}</b>　${H(s)}</div>`;
+ const billLink=()=>link('accounts','查看双方账本','ledger');
+ const drawer=()=>link('ledger','成本簿','book');
+ const speakers={lin:'林岚',close:'林岚',olivia:'Olivia Bennett',watch:'只有你听见了'};
+ function scene(face,aside,speech,body,extra=''){
+  const name=speakers[face],role=face==='olivia'?'西雅图 · 采购负责人':face==='watch'?'':'出口一部 · 业务经理';
+  return `<div class="hs-stage ${extra}"><section class="hs-view">
+   <div class="hs-frame ${face}" role="img" aria-label="${name}"></div>
+   <div class="hs-caption" aria-live="polite">
+   <div class="hs-person"><b>${name}</b><span>${role}</span></div>
+   <p>${H(speech)}</p></div>
+   </section><section class="hs-paper">${aside?`<p class="hs-aside">${H(aside)}</p>`:''}${body}</section></div>`;
+ }
  function page(){
-  const g=state(),m=g.stage==='mail',r=g.run;
-  const title=m?(r.from?'再谈一次，换个结局':'第一天，第一单'):titles[g.stage];
-  const n=m?g.lines.length+1:g.lines.length;
-  const stage=({mail:desk,bill:bill,manager:manager,power:power,test:exam,done:finish})[g.stage];
-  return `<div class="sh">
-   <div class="sh-head"><div><div class="sh-kicker"><span>入职挑战</span>　第一章　/　原价的代价</div><h1>${title}</h1></div>
-   <div class="sh-meta"><span>${m?`时间线 ${String(n).padStart(2,'0')}`:g.stage==='test'?'独立考核':'档案 TR-001'}</span><strong>${ic('history',20)} ${clock(m?(r.started?2:0):g.stage==='done'?15:g.stage==='test'?10:5)}</strong></div></div>
-   ${stage(g,g.lines.at(-1))}
-   <div class="sh-bottom"><span>${ic('user',16)} 实习业务员　${H(db.student)}　·　远航贸易</span><div>${g.lines.length?link('archive','时间线档案','history'):''}${link('guide','挑战规则','help')}</div></div>
+  const g=state(),r=g.run,x=g.lines.at(-1),mail=g.stage==='mail';
+  const time=mail?r.started?Math.min(4,1+r.events.length):0:g.stage==='test'?10:g.stage==='done'?15:5;
+  const stage=({mail:desk,bill:manager,manager,power,test:exam,done:finish})[g.stage];
+  const n=g.lines.length+(mail?1:0);
+  return `<div class="hs">
+   <div class="hs-head"><span><i></i> 第一章 <em>/</em> 咖啡还没凉</span>
+   <span class="hs-clock">${ic('history',17)} ${clock(time)}<em>/</em> 时间线 ${String(n).padStart(2,'0')}</span></div>
+   ${stage(g,x)}
+   <footer class="hs-foot"><span>远航贸易　·　实习生 ${H(db.student)}</span>
+   <div>${link('inbox','买家原信','mail')}${g.lines.length?link('archive','时间线','history'):''}${link('guide','玩法','help')}</div></footer>
    </div>`;
  }
- function letter(fresh){
-  return `<article class="sh-letter">
-  <header><div>${label(fresh?'未读询盘':'客户来信','mail')}<h2>Olivia Bennett</h2><p>Northbay Gifts　·　美国，西雅图</p></div>${postmark(c)}</header>
-  <div class="sh-subject">首批订购　/　1,000 只定制保温杯</div>
-  <div class="sh-letter-body"><div><p>“每只 <strong>$10</strong> 可以。你们能把定制礼盒和运费也包进去吗？如果首发顺利，下季度我们可能再订 5,000 只。”</p>
-  <details><summary>查看英文原信</summary><p lang="en">${H(c.en)}</p></details></div>${shiftSketch()}</div></article>`;
+ function desk(g,x){
+  const r=g.run,f=S.facts(r.events),memory=story.echo(x);
+  if(!r.started){
+   const returning=!!r.from;
+   const line=returning?'哎，你怎么知道我的笔要掉？……算了，先帮我回一下西雅图那封信。':'我去续杯咖啡。这封信，你来回？就两件事，礼盒别拿掉，这单给咱们留够 $800。';
+   const message=returning?'你伸手接住了那支红铅笔。林姐愣了一下。':'林姐把文件夹推给你。红铅笔啪嗒一声掉在地上。';
+   return scene('lin',message,line,
+    `<div class="hs-letter"><div class="hs-letter-top"><span>${ic('mail',17)} 未读来信</span><small>SEATTLE　/　01</small></div><h2>Olivia Bennett</h2>
+    <p>首批 <b>1,000</b> 只保温杯，每只 <b>$10</b> 没问题。礼盒和运费也能包进去吗？卖得好的话，下季度我们可能再拿 5,000 只。</p>
+    ${link('inbox','英文原信','translate')}</div>
+    <div class="hs-prompt">${returning?'这一次，你先做什么？':'你接过文件夹。'}</div>
+    ${returning&&memory?choice('quick:'+memory,story.questions[memory],'history','你记住了这句话'):''}
+    ${choice('book','翻开成本簿，看看钱花在哪儿','book')}
+    ${choice('ask','先跟 Olivia 聊两句','chat')}
+    ${choice('agree','就按她说的，十美元全包','send')}`,'hs-first');
+  }
+  if(r.pending)return offerSheet(g,r.pending);
+  if(r.screen==='book')return book(r,f);
+  if(r.screen==='manual')return manual(r,f);
+  return talk(g,r,f);
  }
- function memo(){
-  return `<div class="sh-memo"><div>${ic('file',18)} 经理便签</div><p>第一单交给你了。礼盒要保留，这单至少要留下 <b>$800</b>。</p><small>追加采购没签字，先别算进去。</small><footer>—— 林经理</footer></div>`;
- }
- function first(){
-  const choice=(i,k,text,icon)=>btn(k,`<span>0${i}</span>${ic(icon,21)}<strong>${text}</strong>${ic('arrow',20)}`,'sh-choice');
-  return `<section class="sh-choices"><h2>你打算先做什么？</h2>
-   ${choice(1,'agree','直接答应买家的条件','mail')}${choice(2,'book','先翻成本簿，查一查账','book')}${choice(3,'ask','先问 Olivia 一个问题','chat')}</section>`;
- }
- const hintText=level=>level===1?'同一批货，两边找的承运人，收费一定一样吗？':'试着问她：“贵方能安排提货吗？整单要付多少运费？”';
  function ledger(r){
   const f=S.facts(r.events);
-  return `<aside class="sh-ledger" id="shLedger"><header>${label('内部资料　/　TR-001','ledger')}<h2>订单成本簿</h2></header>
-   <p>本单数量　1,000 只</p>
-   ${rows([['基础成本 / 只',money(c.base,true)],['定制礼盒 / 只',f.box?money(c.extra,true):'待查价'],['我方包运 / 整单',money(c.fee)],['买方自提 / 整单',f.cost?'已核实　'+money(S.pack):f.pickup?'待核实':'未知'],['经理目标',`≥ ${money(c.goal)}`,'sh-total']])}
-   ${f.box?'<p>包装报价单已核对，共 $600。</p>':btn('box','查看包装报价单','btn','file')}
-   ${f.pickup&&!f.cost?'<p class="sh-ink">有货代，费用还没问。</p>':''}
-   ${f.future?'<p>追加采购未承诺。</p>':''}
-   <hr/><div class="sh-actions">${link('hint',f.help===1?'再给个问法':f.help?'查看提示':'向经理求助','bulb')}${link('rules','查看评分')}</div>
-   ${f.help?`<p class="sh-ink">${hintText(f.help)}</p>`:''}<div class="sh-mobile">${link('compose','回到回信','mail')}</div></aside>`;
+  return `<div class="hs-ledger">
+   ${rows([['真空杯　1,000 只',money(c.base*c.qty)],['定制礼盒',f.box?'$600':'待查价'],['我方车队 · 整票',money(c.fee)],['对方提货 · 整票',f.cost?'已核实　'+money(S.pack):f.pickup?'有车，待询价':'未知'],['我方结余目标','≥ '+money(c.goal),'sh-total']])}
+   </div>${f.box?'<p class="hs-note">包装厂回执　1,000 × $0.60，含定制印刷。</p>':choice('box','拆开包装厂的报价单','file')}`;
  }
- function draft(r){
-  const f=S.facts(r.events);
-  if(r.pending){
-   const p=r.pending,t=p.t;
-   return `<section class="sh-form" id="shForm">${label('正式报价前　/　核对条款','file')}<h3>${Trade.terms(c,t)}</h3>
-    <p>${H(p.text)}</p>${!t.fee?`<p class="sh-danger">${risk}</p>`:''}
-    ${p.estimate?`<p>你的判断　${H(p.estimate)}　${p.trial?`我方预计结余 <b>${money(Trade.calc(c,t).net)}</b>`:link('trial','展开我方试算')}</p>`:
-    `<p>先估一下，这单能留下多少钱？</p><div class="sh-actions">${['会亏损','保本至未达标','能达标'].map((v,i)=>btn('estimate:'+i,v)).join('')}</div>`}
-    <div class="sh-actions">${btn('edit','改一改')}${p.estimate?solid('send','发送正式报价','send'):''}</div>
-    <small>这是第 ${f.offers+1} 次正式报价。Olivia 最多考虑三次。</small></section>`;
-  }
-  return `<section id="shForm" class="sh-form">
-   ${r.accepted?`<div class="sh-ok"><b>Olivia 已同意</b><p>${Trade.terms(c,r.accepted.t)}</p>${solid('accept','确认成交并结算','check')}</div>`:''}
-   ${f.offers<3?`<label for="shiftText">${r.choice==='ask'&&!r.events.some(e=>e.reply)?'你想向 Olivia 确认什么？':'给 Olivia 回信'}</label>
-   <textarea rows="3" maxlength="400" id="shiftText" placeholder="用中文或英文提问，也可以直接写报价。">${H(r.draft)}</textarea>
-   <div class="sh-actions">${link('manual','填写报价单','file')}${link('hint','提示','bulb')}${solid('review','核对回信','send')}</div>
-   <small>追问不限次数。正式报价最多三次。</small><div class="sh-mobile">${link('ledger','翻成本簿','book')}</div>`:`<p>${pause}${r.accepted?'仍可按已接受的条件成交。':''}</p>`}
-   <div>${link('stop','本轮放弃成交')}</div>
-   </section>`;
+ function book(r,f){
+  const voice=f.box?'我刚在仓库看了样品。盒子挺漂亮，一个六十美分。一千个加起来，可就不少了。':'找最底下那张，包装厂早上才送来的。杯身的八块五，可没算这个盒子。';
+  return scene(f.box?'close':'lin',f.box?'回执上盖着包装厂的红章。':'纸页里夹着一张对折的报价单。',voice,
+   heading('内部资料　/　TR-001','首批成本簿')+ledger(r)+actions(btn('ask','去问买家','btn','chat'),solid('manual','拟一份报价','edit'))+tools(link('hint','问林姐','bulb'),r.accepted?link('ask','查看客户确认'):link('stop','放弃这一单')));
+ }
+ function talk(g,r,f){
+  const e=r.events.filter(e=>e.reply).at(-1),frozen=f.offers>=3,opening=!e,accepted=r.accepted;
+  let aside=opening?'西雅图已经傍晚。她刚把店里的灯打开。':frozen?'她合上手边的采购夹。':e.type==='cost'?'你听见她在电话那头翻找一张运单。':f.offers===2?'这次她回复得很短。':'她把手里的样杯放到一边。';
+  const remembered=g.lines.at(-1)?.talk?.carry;
+  const memory=r.from&&!r.events.some(e=>e.type===remembered)&&remembered;
+  let questions=story.topics(r);
+  if(memory&&questions.includes(memory))questions=[memory,...questions.filter(q=>q!==memory)];
+  if(memory&&!questions.includes(memory))questions.unshift(memory);
+  const bubbles=questions.slice(0,accepted?1:3).map(id=>choice('quick:'+id,story.questions[id],id===memory?'history':'chat')).join('');
+  const order=accepted?`<div class="hs-order"><span class="hs-seal">已同意</span><strong>${money(accepted.t.p,true)} / 只</strong>
+   <p>1,000 只 · 定制礼盒 · ${accepted.t.fee?'卖方包运':'买方自提'}</p>${!accepted.t.fee?`<p class="hs-note">${risk}</p>`:''}
+   ${solid('deal','签下这单','check')}</div>`:'';
+  const composer=`<details class="hs-free"><summary>${ic('edit',16)} 自己写一句</summary>
+    <textarea id="shiftText" maxlength="400" rows="2" placeholder="中文或英文都可以。报价会先给你核对。">${H(r.draft)}</textarea>${actions(solid('review','回复','send'))}</details>`;
+  return scene('olivia',aside,story.buyerLine(r),
+   `${heading(`Northbay Gifts　/　${f.offers?`已报价 ${f.offers} 次`:'正在交谈'}`,accepted?'她点头了。':frozen?'她不想再改了。':opening?'你想先问什么？':'你怎么回？')}
+   ${e?quotes(e.text,'刚才你说'):''}${r.from&&r.from.index&&r.events.length===r.from.index?'<p class="hs-note">秒针停住。那封报价还没发出去。</p>':''}${order}
+   ${frozen?'':bubbles+(!accepted?choice('manual',f.offers?'换一份报价':'我想好了，给她报价','file'):'')+composer}
+   ${tools(drawer(),e?link('thread','往来记录','mail'):'',!frozen&&accepted?link('manual','重新报价'):!frozen?link('hint','问林姐','bulb'):'',link('stop','放弃成交'))}`);
+ }
+ function manual(r,f){
+  const prev=f.last?.t??Trade.start(c);
+  const price=r.price??Trade.decimal(prev.p),seller=(r.carrier??(prev.fee?'seller':'buyer'))==='seller';
+  return scene('olivia',f.offers?'这次她把笔停在了价格那一栏。':'你把报价纸转到自己面前。',f.cost?'我这边的运费你也知道了。你给我个准数，我好跟同事交代。':'盒子得留着。你给我写清楚，是你们送过来，还是我去取。',
+   `${heading('1,000 只保温杯　/　含定制礼盒','给 Olivia 的报价')}
+   <label class="hs-input">每只单价（美元）<input id="shPrice" inputmode="decimal" maxlength="8" value="${H(price)}"></label>
+   <div class="hs-prompt">运输安排</div>
+   ${routes('carrier',seller?'seller':'buyer')}
+   <p class="hs-note">${seller?'我方负责运输，运费包含在单价里。':risk}</p>
+   ${actions(btn('ask','继续聊'),solid('manualcheck','核对报价','arrow'))}
+   ${tools(drawer(),link('hint','问林姐','bulb'))}`);
+ }
+ function routes(key,value){
+  return `<div class="hs-routes">${['seller','buyer'].map((id,i)=>`<button type="button" data-act="shift:${key}:${id}" aria-pressed="${id===value}">${ic(i?'box':'ship',19)} ${i?'客户自提':'我们包运'}</button>`).join('')}</div>`;
+ }
+ function offerSheet(g,p){
+  const t=p.t,n=S.facts(g.run.events).offers+1;
+  return scene('olivia','你的手停在发送键上。',n===1?'我只看这批。你写下来的条件，我就按这个去申请。':n===2?'这个价格我已经改过一回了。这次能定吗？':'我只剩最后一次报批的机会了。',
+   `${heading('报价草稿　/　第 '+n+' 次',money(t.p,true)+' × 1,000 只')}
+    ${quotes(Trade.terms(c,t),'条款')}${!t.fee?`<p class="hs-note">${risk}</p>`:''}
+    <div class="hs-prompt">签出去，咱们能留下 $800 吗？</div>
+    <div class="hs-guess">${['会亏损','保本至未达标','能达标'].map((v,i)=>`<button type="button" data-act="shift:estimate:${i}" aria-pressed="${p.estimate===v}">${['会亏','赚不到八百','够了'][i]}</button>`).join('')}</div>
+    ${p.estimate?(p.trial?rows([['我方预计结余',money(Trade.calc(c,t).net),'sh-total']]):link('trial','偷偷按一下计算器','ledger')):'<p class="hs-note">先凭直觉选一个，发信前还能改。</p>'}
+    ${actions(btn('edit','改条件'),p.estimate?solid('send','正式发给她','send'):'')}
+    ${tools(drawer(),link('ask','再聊两句'))}`);
  }
  function eventText(e){
-  if(e.type==='box')return '包装报价单 · 定制礼盒每只 $0.60，合计 $600。';
-  if(e.help)return '经理提示 · '+hintText(e.help);
+  if(e.type==='box')return '包装报价单 · 每只 $0.60，合计 $600。';
+  if(e.help)return '林姐的提醒 · '+hintText(e.help);
   return `<b>我</b>　${H(e.text)}<br><b>Olivia</b>　${H(e.reply)}`;
  }
- function desk(g){
-  const r=g.run;
-  if(!r.started)return `<div class="sh-desk sh-intro"><div class="sh-main">${letter(true)}${first()}</div><div class="sh-props">${memo()}${shiftBook()}</div></div>`;
-  const reaction=r.events.length?'':r.choice==='ask'?'林经理把电话放下了。“她还在线。你最想弄清楚的是什么？”':r.choice==='agree'?'林经理按住了信封。“等一下。你知道答应的这两项要花多少钱吗？”':'林经理递给你一本成本簿。“先把每笔钱的去向弄明白。”';
-  const last=r.events.at(-1);
-  return `<div class="sh-desk sh-live"><div class="sh-main">${letter(false)}
-   ${r.from&&r.events.length===r.from.index?`<div class="sh-echo">${ic('history')} 时间已回溯。你保留了记忆，Olivia 只记得此刻之前的往来。</div>`:''}
-   ${r.events.length>1?`<details class="sh-log"><summary>查看前 ${r.events.length-1} 条记录</summary>${r.events.slice(0,-1).map(x=>`<p>${eventText(x)}</p>`).join('')}</details>`:''}
-   <div class="sh-feedback" id="shFeedback">${last?eventText(last):reaction}</div>${draft(r)}
-  </div>${ledger(r)}</div>`;
- }
+
  function dual(x){
   if(!x.deal)return '<p>没有确认订单，本次不计收入与结余。</p>';
   const b=x.bill,d=x.deal;
@@ -107,78 +146,81 @@ function createShiftUI(){
   return `<span class="chop sh-stamp">${s}</span>`;
  }
  const comparison=(a,b)=>`我方结余 ${signed(S.net(b)-S.net(a))}。${b.deal&&a.deal?'买方支出 '+signed(b.deal.spend-a.deal.spend)+'。':'未成交按零结余对比。'}`;
- function bill(g,x){
-  return `<article class="sh-page"><header><div>${label('远航贸易　/　出口一部','file')}<h2>保温杯订单结算单</h2></div>${stampFor(x)}</header>
-  ${x.deal?`<p>${Trade.terms(c,x.deal.t)}　×　1,000 只</p><p>Olivia　“${H(x.events.filter(e=>e.type==='offer').at(-1).reply)}”</p>`:''}
-  ${dual(x)}${g.lines.length>1?`<p class="sh-ink">对比首次判断　${comparison(g.lines[0],x)}</p>`:''}
-  <div class="sh-actions">${link('rules','评价依据')}${solid('manager','去听经理怎么说','chat')}</div></article>`;
- }
- function comment(x){
-  if(!x.deal)return '这一单没有成交。再给你一次机会，你最想先问什么？';
-  const delta=S.net(x)-c.goal;
-  if(delta<0)return (S.net(x)<0?'客户没砍价，我们却亏了 '+money(-S.net(x))+'。':'这单还有结余。')+'离目标差 '+money(-delta)+'。如果回到五分钟前，你会多问客户哪一个问题？';
-  if(S.better(x))return '你比包运参考方案多留了 '+money(x.bill.net-S.B.net)+'，客户也少付了 '+money(S.B.spend-x.deal.spend)+'。这笔钱是怎么省下来的？';
-  if(!x.deal.t.fee)return `${delta?`你超过目标 ${money(delta)}。`:'刚好达标。'}和每只 $10 自提相比，客户多付 ${money(x.deal.spend-S.C.spend)}。这会改变她下次下单的想法吗？`;
-  return '这单完成了目标。如果换一家承运人，能不能让双方都省下一点？';
- }
+
  function manager(g,x){
-  return `<article class="sh-page sh-brief">${label('09:05　/　经理办公室','chat')}
-   ${x.deal?`<p>你刚发出的那句话　“${H(x.deal.text)}”</p>`:''}
-   <blockquote>“${comment(x)}”</blockquote><p>林经理把账本推到你面前。${link('accounts','翻开刚才的两本账')}</p>
-   <div class="sh-case">${rows([['参考 A　$10 包运','我方 −$100　买方 $10,000'],['参考 B　$10.90 包运','我方 $800　买方 $10,900'],['方案 C　$10 自提','我方 $900　买方 $10,800']])}</div>
-   <label for="shExplain">对比这三笔账，哪句话准确？</label>
-   <select id="shExplain"><option value="">选择你的判断</option><option value="transfer">A 换到 C，双方各省了 $100</option><option value="share">B 换到 C，双方各改善 $100</option><option value="same">A 和 B 换到 C，客户都更省钱</option></select>
-   <label for="shReason">你为什么这么选？给经理留一句话</label>
-   <textarea rows="2" id="shReason" maxlength="240" placeholder="我选择这份报价，是因为……">${H(x.reason)}</textarea>
-   <div class="sh-actions"><small>判断题计 20 分，文字理由留给老师评阅。</small>${solid('answer','说完，回到座位','arrow')}</div></article>`;
+  const intro=story.opening(x),d=x.deal,chosen=!!x.talk,ready=x.explain!==null;
+  const aside=!chosen?intro.aside:ready?'她在便签背面记下一句话，塞给你。':'林姐把你的回信翻到背面，示意你接着说。';
+  const say=ready?x.talk.replyToPlan:chosen?x.talk.reply:intro.text;
+  const title=!chosen?(d?'订单已签':'订单搁置'):ready?'把这句话带走':'排练一次';
+  let body=heading('林岚　/　经理办公室',title);
+  if(!chosen){
+   body+=`<div class="hs-receipt">${stampFor(x)}<div><b>${d?'结余 '+money(x.bill.net):'未签单'}</b><small>${d?Trade.terms(c,d.t):'本次没有发生收支'}</small></div></div>
+    <div class="hs-prompt">你怎么跟她说？</div>
+    ${intro.options.map(id=>choice('say:'+id,story.motives[id],'chat')).join('')}
+    <details class="hs-free"><summary>${ic('edit',16)} 我想自己说</summary><textarea rows="2" id="shReason" maxlength="240" placeholder="林姐，我当时是这么想的……">${H(x.reason)}</textarea>${actions(solid('say:own','说给她听','chat'))}</details>`;
+  }else if(!ready){
+   body+=quotes(x.reason)+`<div class="hs-prompt">如果再给你一句话，你会怎么跟 Olivia 谈？</div>`+story.options(x).map(id=>choice('plan:'+id,story.plans[id][0],'mail')).join('');
+  }else{
+   body+=quotes(x.talk.line)+`<div class="hs-scrap"><small>林姐留下的便签</small><p>${H(story.questions[story.echo(x)])}</p></div>
+   <p class="hs-note">你刚收好便签，就听见一声金属轻响。</p>`+actions(solid('leave','低头看怀表','history'));
+  }
+  return scene(ready&&x.points.review?'lin':'close',aside,say,body+tools(billLink(),link('thread','你们的原话','mail')));
  }
  function score(x){
   const p=x.points;
-  return `<div class="sh-eval">${rows([['订单结余',p.profit+' / 30'],['客户满意度',p.buyer+' / 25'],['主动核实',p.evidence+' / 25'],['复盘解释',x.explain===null?'待回答':p.review+' / 20'],['本轮成绩',x.explain===null?'待完成':S.sum(x)+' / 100','sh-total']])}
-  ${x.explain!==null?`<p>${p.review?'判断正确。':'再看看客户的支出。'}A → C 是成本转移，我方多留 $1,000，客户多付 $800。B → C 节省了 $200 运费，双方各改善 $100。</p><p>我的理由　${H(x.reason)}</p>`:''}</div>`;
+  return `<div class="sh-eval">${rows([['订单结余',p.profit+' / 30'],['客户感受',p.buyer+' / 25'],['主动核实',p.evidence+' / 25'],['复盘',x.explain===null?'待谈话':p.review+' / 20'],['本轮成绩',x.explain===null?'待完成':S.sum(x)+' / 100','sh-total']])}
+  ${x.explain!==null?`<p>从 $10 包运改为同价自提，我方多留 $1,000，买方多付 $800。费用转移给了买家。</p>
+  <p>从 $10.90 包运改为 $10 自提，运输总费用降了 $200。买家少付 $100，卖家多留 $100。</p>`:''}</div>`;
  }
  function power(g,x){
-  return `<section class="sh-page sh-power"><div class="sh-reveal">${shiftWatch(5)}
-   <div><div class="sh-kicker">特殊能力　 /　 时间回溯</div><h2>秒针，开始倒着走了。</h2>
-   <p>经理刚走，你的怀表响了。秒针往回跳了一格，桌上竟浮现出 09:00 那封未读邮件的影子。</p>
-   <p><strong>你能让时间倒流五分钟。</strong> 记忆跟着你走，客户和账本会回到当时。你也可以让时间继续。</p></div></div>
-   <div class="sh-actions">${solid('pick','发动能力 · 回溯时间','history')}${btn('test','不发动，接下一单','btn','arrow')}</div>
-   <p class="sh-summary">${stampFor(x)} <b>第 ${g.lines.length} 条时间线　${S.sum(x)} 分</b>　${g.lines.length===1?'首次判断已锁定':comparison(g.lines[0],x)}</p>
-   <details class="sh-log"><summary>看评分、两份账和经理批注</summary>${score(x)}${dual(x)}<p>${comment(x)}</p></details></section>`;
+  const first=g.lines.length===1;
+  return scene('watch',first?'红铅笔从地上弹回桌面，咖啡杯里的热气缩了回去。':'秒针又往回跳了一格。',first?'门已经关了。可你又听见林姐说，“我去续杯咖啡。”':'你又站在这五分钟的尽头。这一次，要让它过去吗？',
+   `${heading('怀表　/　09:05 → 09:00','你可以倒回五分钟。')}
+    <p>回去后，只有你记得刚才发生的事。已经签过的那张单子会留在另一条时间线上。</p>
+    ${story.echo(x)?`<div class="hs-scrap"><small>你记住了一句话</small><p>${H(story.questions[story.echo(x)])}</p></div>`:''}
+    ${!first?`<p class="hs-note">与第一单相比，${comparison(g.lines[0],x)}</p>`:''}
+    ${choice('pick','发动回溯，再谈这笔生意','history')}
+    ${choice('test','收起怀表，让时间继续','arrow')}
+    ${tools(link('history:'+(g.lines.length-1),'看看这次的得失','ledger'))}`,'hs-magic');
  }
-
  function exam(g){
-  const t=g.test,f=t.fields,last=t.attempts.at(-1);
-  const field=(id,label,placeholder='整单美元')=>`<label>${label}<input data-field="${id}" inputmode="decimal" maxlength="10" placeholder="${placeholder}" value="${H(f[id])}"></label>`;
-  return `<article class="sh-page sh-exam">${label('独立考核　/　重新报价','file')}<h2>“货代刚发来了新运价。”</h2>
-   <p>Olivia 的货代现在要收 <b>$1,100</b>。买家还能接受上次的包运参考方案，不愿再多花。请重新报价，确保我方至少留下 $800。</p>
-   <p>仍是 1,000 只。每只基础成本 $8.50，礼盒 $0.60 必须保留。我方包运整单 $1,000。</p>
-   ${last?`<p class="sh-ink" role="status">${last.ok?'上次在提示下答对了。请合上提示，独立完成一次。':'还没过关。对照谁在付运费，重新算一遍。'}　${link('look','回顾首单')}</p>`:''}
-   <div class="sh-fields">
-    ${field('copy','照搬 $10 自提，客户共花多少？')}
-    <label>这次谁负责运费？<select data-field="delivery"><option value="">选择运输方式</option><option value="seller" ${f.delivery==='seller'?'selected':''}>我方包运</option><option value="buyer" ${f.delivery==='buyer'?'selected':''}>买方自提</option></select></label>
-    ${field('price','你的新单价','每只美元')}${field('profit','我方结余')}${field('spend','客户实际总支出')}</div>
-   ${f.delivery==='buyer'?`<p>${risk}</p>`:''}
-   <p class="hint">只填数字，不加货币符号。每次提示都会留档，使用提示后可重新独立作答。</p>
-   ${t.level?`<p class="sh-ink">${t.level===1?'分开算货款与运费。怎样避免为运输多花钱？':'比较两种承运费。先算卖方包运时，覆盖成本和目标所需的货款。'}</p>`:''}
-   <div class="sh-actions">${link('testhint',t.level?'再看一步':'要一个提示','bulb')}${solid('grade','交给经理核账','check')}</div></article>`;
+  const t=g.test,a=t.fields,previous=t.attempts.at(-1);
+  const field=(id,name,sample='美元')=>`<label class="hs-input">${name}<input data-field="${id}" inputmode="decimal" maxlength="12" placeholder="${sample}" value="${H(a[id])}"></label>`;
+  const part=t.part||'check';
+  const speech=part==='check'?'隔壁门店也想订一千只。可我的车队刚把运费涨到 $1,100。如果每只十块，我们自己提，一共得付多少？':
+   part==='price'?'这就贵了。换你们送呢？你能给我一个你们肯接、我也能批下来的包运价吗？':
+   '你再跟我对一次。货款加运费，我一共付多少？你也看看自己那边，别为了我这单白忙活。';
+  const goods='<p class="hs-note">1,000 只，每只成本 $8.50，礼盒 $0.60。我们包运 $1,000，她自提 $1,100。我方要留下 $800。</p>';
+  let panel=heading('五分钟后　/　另一家门店',part==='check'?'车队临时加价了。':part==='price'?'你打算怎么改？':'最后对一次账');
+  if(t.notice)panel+=`<p class="hs-note hs-error" role="status">${H(t.notice)}</p>`;
+  if(part==='check')panel+=field('copy','按 $10 自提，她一共要付')+goods+actions(solid('count','告诉她','chat'));
+  if(part==='price')panel+=routes('route',a.delivery||'')+field('price','你准备报的单价','美元 / 只')+goods+actions(solid('lock','拿给她看','arrow'));
+  if(part==='audit')panel+=quotes('$'+a.price+' / 只　'+(a.delivery==='seller'?'我们包运':'她来提货'),'报价')+
+   field('spend','她的总支出')+field('profit','我方结余')+goods+actions(btn('reprice','改报价'),solid('grade','发出最后一封信','send'));
+  if(t.level)panel+=`<p class="hs-note">林姐　${t.level===1?'先看谁出运费，别把同一笔钱算两回。':'杯子和礼盒共 $9,100，把你这边要出的运输费和目标结余加上，再除以一千。'}</p>`;
+  panel+=tools(link('testhint',t.level===1?'再问一句':'问林姐','bulb'),previous?link('look','回顾首单'):'')+'<small>看提示后可以重试。独立回完这通电话，才算过关。</small>';
+  return scene('olivia','你刚把表收好，电话就响了。',speech,panel);
  }
  function finish(g,x){
-  const t=g.test,first=g.lines[0],a=t.attempts.at(-1);
-  return `<article class="sh-page"><header><div>${label('远航贸易　/　入职考核','file')}<h2>这次，你没照搬旧报价。</h2></div><span class="chop sh-stamp">过关</span></header>
-   <p>货代涨价后照搬自提，客户要花 $11,100。你改为每只 $${H(a.fields.price)} 包运，公司留下 $800，客户少花 $200。</p>
-   ${rows([['首次判断 · 锁定',S.sum(first)+' 分 · '+(first.deal?money(S.net(first)):'未成交')],['回溯改进 · 最近一次',g.lines.length>1?(S.sum(x)-S.sum(first)>0?'+':'')+(S.sum(x)-S.sum(first))+' 分 · '+signed(S.net(x)-S.net(first)):'未发动'],['变式迁移 · 独立完成','第 '+t.attempts.length+' 次 · 最高提示 '+Math.max(...t.attempts.map(s=>s.level))+' 级']])}
-   <p class="sh-ink">林经理批注　同样的报价，换个运费，结果就不同。记住今天你问得最值钱的那个问题。</p>
-   <div class="sh-actions">${btn('archive','查看时间线','btn','history')}${solid('export','导出我的答卷','download')}</div>
-   <p class="hint">挑战已保存至本机编号 ${H(db.student)}。${act('student','换一个编号重新挑战','textlink')}</p></article>`;
+  const t=g.test,first=g.lines[0];
+  const caught=g.lines.some(line=>line.from&&line.from.index===0);
+  const farewell=caught?'对了，那支笔还没掉，你的手怎么就伸过去了？':first.deal?'咖啡还热着。你喝什么？我请。':'刚才没签的那单，咱们回头再聊。先把这封发了。';
+  return scene('lin','她把邮件抄送栏里的名字删掉了。','这封你自己署名。下回她再打来，直接转到你桌上。'+farewell,
+   `${heading('第一章　/　咖啡还没凉','这回，客户找你。')}
+    <div class="hs-receipt"><span class="chop sh-stamp">过关</span><div><b>$10.90 / 只 · 包运</b><small>公司留下 $800，客户比自提省了 $200。</small></div></div>
+    ${rows([['首次判断 · 锁定',S.sum(first)+' 分 · '+(first.deal?money(S.net(first)):'未成交')],['最近一次重谈',g.lines.length>1?(S.sum(x)-S.sum(first)>0?'+':'')+(S.sum(x)-S.sum(first))+' 分 · '+signed(S.net(x)-S.net(first)):'未发动'],['来电 · 独立完成','第 '+t.attempts.length+' 次 · 最高提示 '+Math.max(...t.attempts.map(s=>s.level))+' 级']])}
+    ${actions(btn('archive','看时间线','btn','history'),solid('export','带走记录','download'))}
+    ${tools(btn('again','再玩一局','textlink','undo'),act('desk','自由练习','textlink','arrow'))}`);
  }
+
  function input(el){
   const g=state();
   if(el.id==='shiftText')g.run.draft=el.value;
   else if(el.id==='shReason')g.lines.at(-1).reason=el.value;
+  else if(el.id==='shPrice')g.run.price=el.value;
   else if(el.dataset.field){
    g.test.fields[el.dataset.field]=el.value;
-   if(el.dataset.field==='delivery')display(false);
+
   }else return;
   save();
  }
@@ -199,12 +241,13 @@ function createShiftUI(){
   // Buyer voice can add a short greeting. Claims, conditions and pricing stay in the event.
   return typeof zh==='string'&&zh.length<78&&!/[\p{N}\p{Sc}零一二三四五六七八九十百千万亿两]|预算|费|承诺|追加|签约|自提|提货|货代|同意|成交|拒绝|接受|上限|运价|成本/iu.test(zh)?zh:'';
  }
- async function review(g){
-  const r=g.run,text=r.draft.trim(),f=S.facts(r.events);
+ async function review(g,topic){
+  const r=g.run,text=topic?story.questions[topic]:r.draft.trim(),f=S.facts(r.events);
+  if(f.offers>=3)return toast('她已经合上了报价夹。');
   if(!text)return toast('先写一句想对 Olivia 说的话。');
   const prior=f.last?.t||Trade.start(c);
-  let ans=S.parse(text,r.events);
-  if(ans.type==='blocked')return toast(ans.warn+' 也可以填写报价单。');
+  let ans=topic?{type:topic}:S.parse(text,r.events);
+  if(ans.type==='blocked')return toast(ans.warn+' 也可以给她报价。');
   if(ans.type==='stop')return go('stop');
   if(aiOn&&ans.type==='other'){
    const ai=await speak('scan',packet(r,prior,text));
@@ -212,11 +255,11 @@ function createShiftUI(){
    if(ai?.intent==='offer')return go('manual');
   }
   if(ans.type==='offer'){
-   r.pending={text,t:ans.t};return next('#shForm',false);
+   r.pending={text,t:ans.t};return next();
   }
   const result=aiOn?await speak('respond',packet(r,prior,text,'chat')):null;
-  r.events.push({type:ans.type,text,reply:intro(result)+S.responses[ans.type]});
-  r.draft='';next('#shFeedback',false);
+  r.events.push({type:ans.type,text,reply:intro(result)+story.reply(ans.type,r.events)});
+  r.draft='';r.pending=null;r.screen='talk';r.started=true;r.choice??='memory';next();
  }
  async function send(g){
   const r=g.run,p=r.pending;
@@ -226,71 +269,123 @@ function createShiftUI(){
   const result=LOCAL_LIMITS?Trade.judge(c,p.t,LOCAL_LIMITS.cup):await api('respond',data);
   const voice=aiOn&&LOCAL_LIMITS?await speak('respond',data):result;
   S.quote(r,p,result,intro(voice));
-  next('#shFeedback',false);
+  r.screen='talk';r.price=undefined;r.carrier=undefined;next();
  }
+
+ const correspondence=events=>events.map(e=>`<p>${eventText(e)}${e.estimate?`<br>发送前判断　${H(e.estimate)}`:''}</p>`).join('')||'<p>你还没有回信。</p>';
  function history(x){
-  return `${score(x)}${dual(x)}<h3>经理批注</h3><p>${comment(x)}</p><h3>来往记录</h3>${x.events.map(e=>`<p>${eventText(e)}${e.estimate?`<br>发送前判断　${H(e.estimate)}`:''}</p>`).join('')}`;
+  return `${score(x)}${dual(x)}
+  ${x.talk?`<h3>与林姐的谈话</h3><p>林岚　${H(x.talk.opening)}</p><p>我　${H(x.reason)}</p><p>林岚　${H(x.talk.reply)}</p>
+  ${x.talk.line?`<p>我　${H(x.talk.line)}</p><p>林岚　${H(x.talk.replyToPlan)}</p>`:''}`:x.reason?`<p>我　${H(x.reason)}</p>`:''}
+  <h3>来往记录</h3>${correspondence(x.events)}`;
  }
  function reverse(g,index){
   S.rewind(g,index);
   next();
   const reel=document.createElement('div');
-  reel.className='sh-reverse';
-  reel.style.setProperty('--turn',index?'-378deg':'-390deg');
-  reel.innerHTML=shiftWatch(5)+'<strong>时间回溯</strong><span>09:05　→　'+clock(index?2:0)+'</span>';
+  reel.className='hs-reel';
+  reel.innerHTML=shiftWatch(5)+'<strong>时间回溯</strong><span>09:05　→　'+clock(index?Math.min(4,1+index):0)+'</span>';
   document.body.append(reel);
-  setTimeout(()=>reel.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?180:1350);
+  setTimeout(()=>reel.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?150:1350);
  }
+ function wrong(t,notice){
+  t.attempts.push({fields:{...t.fields},ok:false,level:t.level,step:t.part||'check'});
+  t.notice=notice;
+ }
+ function grade(g){
+  const t=g.test,f=t.fields;
+  const win=S.examine(g,f);
+  t.part='check';t.notice='';
+  if(!win){
+   t.part='audit';t.fields={...f};t.level=t.attempts.at(-1).level;
+   const p=Trade.price(f.price),seller=f.delivery==='seller';
+   const bill=Trade.calc(c,{p,fee:seller,add:true});
+   const amount=v=>Number(String(v).replace(/[$,，]/g,''));
+   t.notice=amount(f.spend)!==((bill.income+(seller?0:S.change))/100)?'Olivia 摇了摇头。“我把货款和我这边的运费加起来，跟你报的不一样。”':
+   amount(f.profit)!==bill.net/100?'林姐推过一张纸条。礼盒和我方出的运费，从货款里扣过了吗？':
+   bill.net<c.goal?'林姐轻轻敲了下桌子。“这份没给我们留够八百。换个办法？”':'Olivia 指了指总额。“这比你们包运的参考方案还贵，批不下来。”';
+  }else if(g.stage!=='done')t.notice='这次算对了。林姐收走便签。合上提示，自己再试一次。';
+  next();
+ }
+
+
  async function go(k,value){
-  const g=state(),r=g.run,x=g.lines.at(-1),f=S.facts(r.events);
+  const g=state(),r=g.run,x=g.lines.at(-1),f=S.facts(r.events),t=g.test;
   switch(k){
-   case 'guide':return open('入职挑战',`<p>你是远航贸易的实习业务员。先做一个决定，再自由回信。查资料和追问都不计次数，正式报价最多三次。对方同意后，你来确认成交。</p><p>结算、回答经理的问题，再决定是否回溯时间。首次结果会锁定，回溯另存为一条时间线。独立完成变式才能过关。</p><p>${weights}</p><p>挑战按本机匿名编号保存。练习、挑战的进度分别记录。使用虚构资料，关闭隐私窗口或清理站点数据会丢失本地进度。</p>`,solid('rules','了解计分'));
-   case 'rules':return open('评价怎么计算',`<p>${weights}</p><p>按每 $1,000 结余折合 30 分，封顶 30。客户满意度依据总支出分档，反复正式改价每次再扣 3 分。未成交两项为零。</p><p>核查包装 5 分、问清自提费 15 分、确认追加意向 5 分。每项一次，重复追问不扣分。比较双方变化的判断题 20 分，理由原文交老师核对。</p><p>首次判断、最新改进、变式作答分开记录。回溯不更改首次记录。过关章只看变式是否独立完成。</p>`,act('close','明白了','btn solid'));
-   case 'compose':$('#shForm')?.scrollIntoView({block:'center'});return;
-   case 'ledger':$('#shLedger')?.scrollIntoView({block:'center'});return;
-   case 'book':case 'ask':case 'agree':{
-    r.started=true;r.choice=k;
-    if(k==='agree')r.draft='每只 10 美元，含定制礼盒，由我方包运。';
-    return next(k==='book'?'#shLedger':'#shFeedback',false);
+   case 'guide':return open('咖啡还没凉',`<p>你在远航贸易上班的第一天。林姐去续杯咖啡，把一笔西雅图的生意交给了你。留住礼盒，给公司留下至少 $800。</p><p>可以点选台词，也可以自己写。查账和提问不限次数，客户只考虑三次正式报价。签单或放弃后，跟林姐聊一聊，再决定是否回到过去。</p><p>第一次结果单独存档。每次回溯都会生成新记录，人物只知道当前时间线里的事。最后独立回完一通变价电话就能过关。</p><p>本机自动保存。请使用虚构信息。</p>`,solid('rules','评分细则'));
+   case 'rules':return open('评分细则',`<p>${weights}</p><p>每 $1,000 结余折合 30 分，封顶 30。客户感受按总支出分档，反复改价每次扣 3 分。未成交两项为零。</p><p>核查包装 5 分、问清提货费 15 分、核实追加采购 5 分。重复提问不扣分。</p><p>复盘按你和林姐最后排练的那句话记录。弄清实际费用、落实采购承诺、明确责任或说清双方得失可得 20 分，只确认能否自提得 10 分。自由发言保留原话，留给老师看。</p>`,act('close','回去','btn solid'));
+   case 'inbox':return open('Olivia Bennett · 西雅图',`<p>${H(c.en)}</p><p>${H(c.zh)}</p><p>首批 1,000 只。林姐交代保留定制礼盒，首单至少留下 $800。</p>`);
+   case 'thread':return open('往来记录',correspondence(g.stage==='mail'?r.events:x.events));
+   case 'book':r.started=true;r.choice??='book';r.screen='book';return next();
+   case 'ledger':return open('内部成本簿',ledger(r));
+   case 'ask':r.started=true;r.choice??='ask';r.screen='talk';r.pending=null;return next();
+   case 'agree':
+    r.started=true;r.choice='agree';r.screen='talk';r.pending={text:'每只十美元，礼盒和运费都包在里面。',t:Trade.start(c)};return next();
+   case 'box':{
+    if(!f.box)r.events.push({type:'box'});
+    if(modal.open){save();display(false);return go('ledger')}
+    return next();
    }
-   case 'box':if(!f.box)r.events.push({type:'box'});return next('#shLedger',false);
    case 'hint':{
     const help=Math.min(2,f.help+1);
     if(help!==f.help)r.events.push({type:'hint',help});
-    save();display(false);return open('经理提示 · '+help+' 级',`<p>${hintText(help)}</p><p class="hint">已记录提示等级，不扣分。</p>`,(help===1?btn('hint','参考问法'):'')+act('close','回到谈判','btn solid'));
+    save();return open('林姐小声说',`<p>${hintText(help)}</p><p class="hint">提示已记录，不扣分。</p>`,(help===1?btn('hint','怎么问？'):'')+act('close','知道了','btn solid'));
    }
-   case 'manual':return open('填写报价单',`<p>本单保留定制礼盒，数量 1,000 只。</p><label>每只美元单价<input id="shPrice" inputmode="decimal" maxlength="8" placeholder="输入单价"></label><label>运输<select id="shDelivery"><option value="yes">卖方包运</option><option value="no">买方自提</option></select></label>`,solid('manualcheck','核对条款'));
+   case 'manual':r.screen='manual';return next();
+   case 'carrier':r.carrier=value;return next();
    case 'manualcheck':{
-    const p=Trade.price($('#shPrice').value);
-    if(!p)throw Error('请填正确的美元单价，最多两位小数。');
-    const t={p,fee:$('#shDelivery').value==='yes',add:true};
-    r.pending={t,text:'我方报价：'+Trade.terms(c,t)};r.draft=r.pending.text;
-    return next('#shForm',false);
+    const p=Trade.price($('#shPrice').value),previous=f.last?.t??Trade.start(c);
+    if(!p)throw Error('单价用美元填写，最多两位小数。');
+    const proposed={p,fee:r.carrier?r.carrier==='seller':previous.fee,add:true};
+    r.pending={t:proposed,text:'我方报价：'+Trade.terms(c,proposed)};return next();
    }
+   case 'quick':return review(g,value);
    case 'review':return review(g);
-   case 'estimate':r.pending.estimate=['会亏损','保本至未达标','能达标'][+value];return next('#shForm',false);
-   case 'trial':r.pending.trial=true;return next('#shForm',false);
-   case 'edit':r.pending=null;next('#shForm',false);$('#shiftText')?.focus();return;
+   case 'estimate':r.pending.estimate=['会亏损','保本至未达标','能达标'][+value];return next('',false);
+   case 'trial':r.pending.trial=true;return next('',false);
+   case 'edit':
+    r.price=Trade.decimal(r.pending.t.p);r.carrier=r.pending.t.fee?'seller':'buyer';r.pending=null;r.screen='manual';return next();
    case 'send':return send(g);
-   case 'accept':return open('确认这笔生意',`<p>${Trade.terms(c,r.accepted.t)}</p>${!r.accepted.t.fee?`<p>${risk}</p>`:''}<p>本次结算仅计首批 1,000 只。${x?'另存为新时间线。':'首次结果将被锁定。'}</p>`,act('close','再想想','btn')+solid('deal','成交，盖章'));
-   case 'stop':return open('结束这次谈判？','<p>本轮将记为未成交。结算后仍然可以听取经理的意见。</p>',act('close','继续谈','btn')+solid('quit','结束本轮'));
+   case 'stop':return open('今天先谈到这里？','<p>这条时间线会留下未成交记录。你还可以跟林姐聊聊。</p>',act('close','继续谈','btn')+solid('quit','先不签了'));
    case 'deal':case 'quit':S.settle(g,k==='deal',now());return next();
-   case 'manager':g.stage='manager';return next();
-   case 'accounts':return open('订单账本',dual(x),'',true);
-   case 'answer':S.reflect(x,$('#shExplain').value,$('#shReason').value);g.stage='power';return next();
-   case 'pick':return open('你想回到哪一刻？',`<p>已经发生的事会留在档案里。只有此前查到的资料会跟着你回来。</p><div class="sh-pick">${btn('rewind:0','09:00　第一封未读询盘','btn','mail')}${x.events.map((e,i)=>e.type==='offer'&&i?btn('rewind:'+i,'发送之前　'+H(e.text),'btn','history'):'').join('')}</div>`);
+   case 'say':story.say(x,value,$('#shReason')?.value||'');g.stage='manager';return next();
+   case 'plan':story.plan(x,value);return next();
+   case 'leave':g.stage='power';return next();
+   case 'accounts':return open('两份账本',dual(x),'',true);
+   case 'pick':{
+    if(!x.events.some((e,i)=>i&&e.type==='offer'))return reverse(g,0);
+    return open('回到哪一刻？',`<p>只保留这一刻之前查到的线索。原单留在时间线档案里。</p><div class="hs-pick">${btn('rewind:0','09:00　第一封未读来信','btn','mail')}${x.events.map((e,i)=>e.type==='offer'&&i?btn('rewind:'+i,'发出这句之前　'+H(e.text),'btn','history'):'').join('')}</div>`);
+   }
    case 'rewind':return reverse(g,Number(value));
    case 'test':g.stage='test';return next();
-   case 'testhint':g.test.level=Math.min(2,g.test.level+1);return next('.sh-exam .sh-actions',false);
-   case 'look':g.test.level=Math.max(1,g.test.level);save();return open('首单复盘 · 记为辅助',history(x),'',true);
-   case 'grade':S.examine(g,g.test.fields);return next();
+   case 'testhint':t.level=Math.min(2,t.level+1);return next('',false);
+   case 'look':t.level=Math.max(1,t.level);save();return open('首单复盘 · 记为辅助',history(x),'',true);
+   case 'count':{
+    const n=String(t.fields.copy??'').normalize('NFKC').trim().replace(/^\$|,(?=\d{3}\b)/g,'');
+    if(!/^\d+(\.0{1,2})?$/.test(n))throw Error('告诉她一个整单金额。');
+    if(+n*100!==c.initial*c.qty+S.change)wrong(t,'她把原始货款发了回来。“十块一只，一千只。再加上我的车费，你再算一遍？”');
+    else{t.fields.copy=n;t.part='price';t.notice=''}
+    return next();
+   }
+   case 'route':t.fields.delivery=value;return next('',false);
+   case 'lock':
+    if(!t.fields.delivery||!Trade.price(t.fields.price))throw Error('选好运输方式，填一个两位小数以内的单价。');
+    t.part='audit';t.notice='';return next();
+   case 'reprice':t.part='price';return next();
+   case 'grade':return grade(g);
+   case 'again':return open('再玩一局？','<p>原来的结果会留在时间线档案里。重新从早上九点开始，看看能不能选出另一种结局。</p>',act('close','取消','btn')+solid('restart','新的一天'));
+   case 'restart':{
+    if(g.stage!=='done')return;
+    (g.finishedTests??=[]).push(g.test);
+    g.test=S.start().test;g.stage='power';return reverse(g,0);
+   }
    case 'history':return open('时间线 '+(+value+1),history(g.lines[value]),btn('archive','返回档案'),true);
    case 'archive':{
     const show=g.stage!=='mail'&&g.stage!=='test';
     const archive=show?timelines(g):'<p>当前正在独立作答，先前的账单暂时封存。</p>';
-    return open('时间线档案',`${archive}<h3>变式迁移</h3>${g.test.attempts.map((a,i)=>`<p>第 ${i+1} 次　${a.ok?'正确':'需重算'}　提示 ${a.level} 级</p>`).join('')||'<p>尚未提交</p>'}`,show?solid('export','导出挑战答卷','download'):'');
+    return open('时间线档案',`${archive}<h3>变价来电</h3>${g.finishedTests?.length?'此前独立完成 '+g.finishedTests.length+' 次。':''}${g.test.attempts.map((a,i)=>`<p>第 ${i+1} 次　${a.ok?'正确':'需重算'}　提示 ${a.level} 级</p>`).join('')||'<p>尚未提交</p>'}`,show?solid('export','导出挑战答卷','download'):'');
    }
-   case 'export':return download('重谈一单-入职挑战-'+db.student+'.json',JSON.stringify({format:'TradeReplay-Challenge-1',student:db.student,lines:g.lines,test:g.test},null,2),'application/json');
+   case 'export':return download('重谈一单-入职挑战-'+db.student+'.json',JSON.stringify({format:'TradeReplay-Challenge-1',student:db.student,lines:g.lines,test:g.test,finishedTests:g.finishedTests||[]},null,2),'application/json');
   }
  }
  return {page,go,input};

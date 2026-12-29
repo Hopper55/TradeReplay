@@ -748,7 +748,7 @@ async function action(key){
 async function execute(k,b){
  if(busy)return;busy=true;
  const el=b||document.querySelector(`[data-act="${k}"]`);const old=el?.innerHTML;
- const loading=['shift:review','shift:send','send','post','sendpending','asChat','connect','joinAI'].includes(k);
+ const loading=k.startsWith('shift:quick:')||['shift:review','shift:send','send','post','sendpending','asChat','connect','joinAI'].includes(k);
  if(loading&&el){el.disabled=true;el.textContent=k==='send'||k==='sendpending'?'处理中…':'请稍候…';if($('#shiftText'))$('#shiftText').readOnly=true;if($('#draft'))$('#draft').readOnly=true}
  try{await action(k)}catch(e){const msg=String(e.message||'').includes('fetch')?'服务未连接，请检查网络或重新启动本机服务。':e.message;toast(msg);if(modal.open){let x=$('#msgalert');if(!x){x=document.createElement('p');x.id='msgalert';x.className='form-error';$('.dialogbody')?.appendChild(x)}x.textContent=msg}}
  finally{busy=false;if(loading&&el&&el.isConnected){el.disabled=false;el.innerHTML=old}if($('#shiftText'))$('#shiftText').readOnly=false;if($('#draft'))$('#draft').readOnly=false}
