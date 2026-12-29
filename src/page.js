@@ -12,8 +12,8 @@ function typesetting(){
 }
 function page(offline,origin=cloudOrigin){
  const data=offline?JSON.stringify(require('./private')):'null';
- const body=read('template.html').replace('/*STYLES*/',()=>typesetting()+'\n'+read('style.css'));
- return body.replace('/*SCRIPTS*/',()=>['const LOCAL_LIMITS='+data+';','const CLOUD_ORIGIN='+JSON.stringify(origin)+';', ...['cases.js','engine.js','art.js','cloud.js','app.js'].map(read)].join('\n'));
+ const body=read('template.html').replace('/*STYLES*/',()=>typesetting()+'\n'+read('style.css')+'\n'+read('shift.css'));
+ return body.replace('/*SCRIPTS*/',()=>['const LOCAL_LIMITS='+data+';','const CLOUD_ORIGIN='+JSON.stringify(origin)+';', ...['cases.js','engine.js','art.js','cloud.js','shift.js','shift-art.js','shift-ui.js','app.js'].map(read)].join('\n'));
 }
 module.exports=page;
 if(require.main===module){

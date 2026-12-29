@@ -12,7 +12,7 @@ const storage='tradereplay-demo-1';
 let saved;try{saved=JSON.parse(localStorage.getItem(storage))}catch{}
 let db=saved&&saved.run?Object.assign(initial(),saved):initial();
 if(!Array.isArray(db.records))db.records=[];if(!Array.isArray(db.quizzes))db.quizzes=[];if(!Array.isArray(db.imports))db.imports=[];
-let view='desk',busy=false,aiOn=false,aiMode=LOCAL_LIMITS?'offline':'local',model='',pending=null,reviewId='',compareId=null,editState=null,toastTimer,storageOK=true;
+let view=location.hash==='#practice'?'desk':'challenge',busy=false,aiOn=false,aiMode=LOCAL_LIMITS?'offline':'local',model='',pending=null,reviewId='',compareId=null,editState=null,toastTimer,storageOK=true;
 const cloudBase=CLOUD_ORIGIN==='self'||location.hostname.endsWith('.vercel.app')?location.origin:
  location.origin==='https://hopper55.github.io'?CLOUD_ORIGIN:'';
 const cloud=LOCAL_LIMITS&&location.protocol==='https:'&&cloudBase?createBuyerClient(cloudBase+'/api/trade'):null;
@@ -34,7 +34,7 @@ function display(scroll=true){
  const lastPage=$('main')?.dataset.view;
  const prior=Array.from(document.querySelectorAll('.lrow strong'),el=>el.textContent);
  const lastStamp=$('.steps .chop')?.textContent;
- const page=view==='review'?reviewPage():view==='records'?records():view==='class'?classroom():desk();
+ const page=view==='challenge'?shiftUI.page():view==='review'?reviewPage():view==='records'?records():view==='class'?classroom():desk();
  root.innerHTML=top()+`<main data-view="${view}" class="wrap${lastPage!==view?' enter':''}">${page}</main>`;
  if(lastStamp!==$('.steps .chop')?.textContent)$('.steps .chop')?.classList.add('land');
  if(prior.length)document.querySelectorAll('.lrow strong').forEach((el,i)=>{
@@ -78,10 +78,10 @@ function modeInfo(){
 
 /* ---------- top / modals ---------- */
 function top(){
- const m=modeInfo(),navKey=view==='desk'?'desk':(view==='class'?'class':'records');
+ const m=modeInfo(),navKey=view==='review'?'records':view;
  return `<header class="top"><div class="top-in">
   <button type="button" class="brand" data-act="desk" aria-label="重谈一单 谈判台"><span class="seal" aria-hidden="true">重</span><span><b>重谈一单</b><small>TRADEREPLAY</small></span></button>
-  <nav aria-label="主导航">${[['desk','谈判台'],['records','复盘记录'],['class','课堂工具']].map(([a,b])=>`<button type="button" data-act="${a}" class="${navKey===a?'on':''}"${navKey===a?' aria-current="page"':''}>${b}</button>`).join('')}</nav>
+  <nav aria-label="主导航">${[['challenge','入职挑战'],['desk','自由练习'],['records','复盘记录'],['class','课堂工具']].map(([a,b])=>`<button type="button" data-act="${a}" class="${navKey===a?'on':''}"${navKey===a?' aria-current="page"':''}>${b}</button>`).join('')}</nav>
   <div class="top-right"><button type="button" class="mode ${m.cls}" data-act="setup" title="${H(m.title)}"><i></i>${m.label}</button>${act('help','','iconbtn','help','使用指南')}</div>
  </div></header>`;
 }
@@ -379,6 +379,7 @@ function records(){
   <div><div class="folio">TRADE REPLAY　/　RECORDS</div><h1>复盘记录</h1></div>
   <dl class="totals"><div><dt>累计谈判</dt><dd>${rows.length}</dd></div><div><dt>已成交</dt><dd>${won.length}</dd></div><div><dt>达到目标</dt><dd>${gain.length}</dd></div></dl>
  </section>
+  ${db.shifts?.['student:'+db.student]?.lines?.length?`<div class="list-tools"><span>入职挑战 · ${db.shifts['student:'+db.student].lines.length} 条时间线已留档</span><div>${act('shift:archive','时间线档案','textlink','history')}${act('challenge','回到挑战','btn solid','arrow')}</div></div>`:''}
  ${rows.length?`<div class="list-tools"><span>同一编号与案例可对照账单和原话。从任意一句重谈，原记录会保留。</span><div>${act('export','导出全部 CSV','textlink','download')}${act('desk','开始新谈判','btn solid','arrow')}</div></div>
  <div class="rec-list">${rows.map(r=>{
   const c=CASES[r.id],t=recTerms(r),g=r.win?goalStatus(r.bill,c):null;
@@ -607,7 +608,7 @@ function setup(){
  if(cloud){
   const body=aiOn?
    '<div class="cloudnote"><b>已启用 '+H(model)+'</b><span>今日全班剩余 '+cloud.usage.remaining+' / '+cloud.usage.daily+' 次调用</span></div><p>每轮通常使用 1 到 2 次调用。额度在北京时间零点恢复。关闭 AI 后，本次谈判和历史记录都会保留。</p>':
-   '<div class="cloudnote"><b>用自己的话还盘</b><span>试试“礼盒可以保留，贵方能安排提货吗？”</span></div><label>课堂体验码<input type="password" id="access" placeholder="向组织者领取 TR- 开头的体验码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="83"></label><p class="hint">体验码只在当前页面生效，刷新即清除。请勿填写 DeepSeek 密钥。没有体验码也可以继续练习。</p>';
+   '<div class="cloudnote"><b>用自己的话还盘</b><span>用自己的话问问题或提交报价。</span></div><label>课堂体验码<input type="password" id="access" placeholder="向组织者领取 TR- 开头的体验码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="83"></label><p class="hint">体验码只在当前页面生效，刷新即清除。请勿填写 DeepSeek 密钥。没有体验码也可以继续练习。</p>';
   return open('DeepSeek 模拟买家',body+'<p class="hint">开启后，模拟订单、本轮输入和最近两轮对话会发给 DeepSeek。请使用虚构信息。成交与结余由系统按确认条款核算。</p><div role="alert" id="status"></div>',
    act('close',aiOn?'继续谈判':'使用规则模式','btn')+act(aiOn?'leaveAI':'joinAI',aiOn?'关闭 AI':'开启 AI 买家','btn solid'))
  }
@@ -670,11 +671,13 @@ async function collect(files){
 async function action(key){
  const [a,p,q]=key.split(':');
  switch(a){
+  case 'challenge':view='challenge';display();return;
+  case 'shift':return shiftUI.go(p,q);
   case 'desk':view='desk';pending=pending||null;display();window.scrollTo(0,0);return;
   case 'records':view='records';display();window.scrollTo(0,0);return;
   case 'class':view='class';display();window.scrollTo(0,0);return;
   case 'setup':return setup();
-  case 'help':return help();
+  case 'help':return view==='challenge'?shiftUI.go('guide'):help();
   case 'hint':return hints();
   case 'hintfill':{const c=cse();if(!Object.hasOwn(c,p))return;pending=null;db.run.draft=c[p];save();close();display();$('#draft')?.focus({preventScroll:true});return}
   case 'joinAI':{
@@ -732,7 +735,8 @@ async function action(key){
   case 'student':return studentDialog();
   case 'setstudent':{
    const v=$('#studentcode').value.trim();if(!/^[a-z0-9_-]{2,16}$/i.test(v))throw Error('请按要求输入匿名编号。');
-   db.student=v;newRun('cup',true);return;
+   const backToChallenge=view==='challenge';
+   db.student=v;newRun('cup',true);if(backToChallenge){view='challenge';display()}return;
   }
   case 'share':{const answers=db.quizzes.filter(x=>x.student===db.student);if(!answers.length)throw Error('当前编号还没有已提交的答卷。');return download('重谈一单-'+db.student+'.json',JSON.stringify({format:'TradeReplay-1',answers}),'application/json')}
   case 'import':return $('#files').click();
@@ -744,13 +748,14 @@ async function action(key){
 async function execute(k,b){
  if(busy)return;busy=true;
  const el=b||document.querySelector(`[data-act="${k}"]`);const old=el?.innerHTML;
- const loading=['send','post','sendpending','asChat','connect','joinAI'].includes(k);
- if(loading&&el){el.disabled=true;el.textContent=k==='send'||k==='sendpending'?'处理中…':'请稍候…';if($('#draft'))$('#draft').readOnly=true}
+ const loading=['shift:review','shift:send','send','post','sendpending','asChat','connect','joinAI'].includes(k);
+ if(loading&&el){el.disabled=true;el.textContent=k==='send'||k==='sendpending'?'处理中…':'请稍候…';if($('#shiftText'))$('#shiftText').readOnly=true;if($('#draft'))$('#draft').readOnly=true}
  try{await action(k)}catch(e){const msg=String(e.message||'').includes('fetch')?'服务未连接，请检查网络或重新启动本机服务。':e.message;toast(msg);if(modal.open){let x=$('#msgalert');if(!x){x=document.createElement('p');x.id='msgalert';x.className='form-error';$('.dialogbody')?.appendChild(x)}x.textContent=msg}}
- finally{busy=false;if(loading&&el&&el.isConnected){el.disabled=false;el.innerHTML=old}if($('#draft'))$('#draft').readOnly=false}
+ finally{busy=false;if(loading&&el&&el.isConnected){el.disabled=false;el.innerHTML=old}if($('#shiftText'))$('#shiftText').readOnly=false;if($('#draft'))$('#draft').readOnly=false}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(modal.open&&!modal.contains(b)&&b.tagName==='A')e.preventDefault();execute(b.dataset.act,b)}});
 document.addEventListener('input',e=>{
+ if(view==='challenge')shiftUI.input(e.target);
  if(e.target.id==='draft'){db.run.draft=e.target.value;save()}
  if(e.target.id==='note'){const r=getRecord(e.target.dataset.id);if(r){r.note=e.target.value;save()}}
  if(['offerprice','addon','fee'].includes(e.target.id))previewCalc();
@@ -761,5 +766,6 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();execute('send')}});
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();else{modal.innerHTML='';editState=null}});
+const shiftUI=createShiftUI();
 display();
 if(!LOCAL_LIMITS)api('status').then(x=>{aiOn=!!x.enabled;aiMode=x.mode||'local';model=x.model||'';display(false)}).catch(()=>{});

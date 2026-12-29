@@ -6,7 +6,7 @@
     "start": "node cloud-server.js",
     "local": "node server.js",
     "build:pages": "node src/page.js",
-    "test": "node test.js && node --test test-cloud.js test-hosted.js test-merge.js"
+    "test": "node test.js && node --test test-cloud.js test-hosted.js test-merge.js test-shift.js"
   },
   "engines": { "node": "24.x" }
 }
